@@ -24,7 +24,6 @@ This rule is covered by the [ebs-backup-recovery-point-created](https://github.c
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `ebs-backup-recovery-point-created-resource_tags` | Tags of Amazon EBS volumes for the rule to check, in JSON format `{"tagkey" : "tagValue"}`. | `string` | `""` | `{ format: json }` |
 | `ebs-backup-recovery-point-created-resource_id` | ID of Amazon EBS volume for the rule to check. | `string` | `""` | - |
 | `ebs-backup-recovery-point-created-recovery_point_age_value` | Numerical value for maximum allowed age. No more than 744 for hours, 31 for days. | `number` | `1` | `{ min: 1, max: 744, integer: true }` |
 | `ebs-backup-recovery-point-created-recovery_point_age_unit` | Unit of time for maximum allowed age. Accepted values: 'hours', 'days'. | `string` | `"days"` | `{ allowed_values: ["hours", "days"] }` |

@@ -16,7 +16,7 @@ This rule is covered by the [mariadb-publish-logs-to-cloudwatch-logs](https://gi
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `log_mariadb_types` | A list of the types of logs that a MariaDB DB instance should be configured to publish to CloudWatch Logs. The control generates a FAILED finding if a DB instance isn't configured to publish a log type specified in the list. | `string` | `"audit,error"` | `{ format: csv, allowed_values: ["audit", "error", "general", "slowquery"], max_items: 4, unique: true }` |
+| `log_mariadb_types` | A list of the types of logs that a MariaDB DB instance should be configured to publish to CloudWatch Logs. The control generates a FAILED finding if a DB instance isn't configured to publish a log type specified in the list. | `list(string)` | `["audit", "error"]` | `{ allowed_values: ["audit", "error", "general", "slowquery"], max_items: 4, unique: true }` |
 
 ## Policy Results
 

@@ -20,8 +20,8 @@ This rule is covered by the [vpc-sg-open-only-to-authorized-ports](https://githu
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `authorizedTcpPorts` | List of authorized TCP ports | `string` | `"80,443"` | `{ format: csv, pattern: "^([1-9][0-9]{0,3}\|[1-5][0-9]{4}\|6[0-4][0-9]{3}\|65[0-4][0-9]{2}\|655[0-2][0-9]\|6553[0-5])$", pattern_message: "must be a port number between 1 and 65535", max_items: 32 }` |
-| `authorizedUdpPorts` | List of authorized UDP ports | `string` | `""` | `{ format: csv, pattern: "^([1-9][0-9]{0,3}\|[1-5][0-9]{4}\|6[0-4][0-9]{3}\|65[0-4][0-9]{2}\|655[0-2][0-9]\|6553[0-5])$", pattern_message: "must be a port number between 1 and 65535", max_items: 32 }` |
+| `authorizedTcpPorts` | List of authorized TCP ports | `list(number)` | `[80, 443]` | `{ integer: true, min: 1, max: 65535, max_items: 32 }` |
+| `authorizedUdpPorts` | List of authorized UDP ports | `list(number)` | `[]` | `{ integer: true, min: 1, max: 65535, max_items: 32 }` |
 
 ## Policy Results
 

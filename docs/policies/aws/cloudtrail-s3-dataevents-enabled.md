@@ -18,7 +18,7 @@ This rule is covered by the [cloudtrail-s3-dataevents-enabled](https://github.co
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `cloudtrail-s3-dataevents-enabled-s3_bucket_names` | Comma-separated list of S3 bucket names for which data events logging should be enabled. Default behavior checks for all S3 buckets. | `string` | `""` | `{ format: csv }` |
+| `cloudtrail-s3-dataevents-enabled-s3_bucket_names` | List of S3 bucket names for which data events logging should be enabled. Default behavior checks for all S3 buckets. | `list(string)` | `[]` | - |
 
 ## Policy Results
 

@@ -16,7 +16,7 @@ This rule is covered by the [neptune-cluster-encrypted](https://github.com/hashi
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `neptune-cluster-encrypted-kms-key-arns` | A comma-separated list of KMS key ARNs to compare with the KmsKeyId of the encrypted cluster. | `string` | `""` | `{ format: csv }` |
+| `neptune-cluster-encrypted-kms-key-arns` | A list of KMS key ARNs to compare with the KmsKeyId of the encrypted cluster. | `list(string)` | `[]` | - |
 
 ## Policy Results
 

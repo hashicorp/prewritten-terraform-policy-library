@@ -20,7 +20,6 @@ This rule is covered by the [ec2-backup-recovery-point-time-period](https://gith
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `ec2-backup-recovery-point-time-period-resource_tags` | Tags of Amazon EC2 instances for the rule to check, in JSON format `{"tagkey" : "tagValue"}`. | `string` | `""` | `{ format: json }` |
 | `ec2-backup-recovery-point-time-period-resource_id` | ID of Amazon EC2 instance for the rule to check. | `string` | `""` | - |
 | `ec2-backup-recovery-point-time-period-recovery_point_age_value` | Numerical value for maximum allowed age. No more than 744 for hours, 31 for days. | `number` | `1` | `{ min: 1, max: 744, integer: true }` |
 | `ec2-backup-recovery-point-time-period-recovery_point_age_unit` | Unit of time for maximum allowed age. Accepted values: 'hours', 'days'. | `string` | `"days"` | `{ allowed_values: ["hours", "days"] }` |

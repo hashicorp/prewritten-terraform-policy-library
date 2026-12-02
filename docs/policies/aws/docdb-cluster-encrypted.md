@@ -16,7 +16,7 @@ This rule is covered by the [docdb-cluster-encrypted](https://github.com/hashico
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `docdb_kms_key_arns` | A comma-separated list of KMS key ARNs to compare with the KmsKeyID of the encrypted cluster. | `string` | `""` | `{ format: csv }` |
+| `docdb_kms_key_arns` | A list of KMS key ARNs to compare with the KmsKeyID of the encrypted cluster. | `list(string)` | `[]` | - |
 
 ## Policy Results
 

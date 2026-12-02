@@ -16,7 +16,7 @@ This rule is covered by the [elasticache-repl-grp-encrypted-at-rest](https://git
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `approved_kms_keys` | Comma-separated list of KMS Key IDs that are approved for ElastiCache usage. | `string` | `""` | `{ format: csv }` |
+| `approved_kms_keys` | List of KMS Key IDs that are approved for ElastiCache usage. | `list(string)` | `[]` | - |
 
 ## Policy Results
 

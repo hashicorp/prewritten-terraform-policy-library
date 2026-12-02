@@ -26,7 +26,6 @@ This rule is covered by the [aurora-recovery-point-created](https://github.com/h
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `aurora-recovery-point-created-resource_tags` | Tags of Aurora DB clusters for the rule to check, in JSON format `{"tagkey" : "tagValue"}`. | `string` | `""` | `{ format: json }` |
 | `aurora-recovery-point-created-resource_id` | ID of Aurora DB cluster for the rule to check. | `string` | `""` | - |
 | `aurora-recovery-point-created-recovery_point_age_value` | Numerical value for maximum allowed age. No more than 744 for hours, 31 for days. | `number` | `1` | `{ min: 1, max: 744, integer: true }` |
 | `aurora-recovery-point-created-recovery_point_age_unit` | Unit of time for maximum allowed age. Accepted values: 'hours', 'days'. | `string` | `"days"` | `{ allowed_values: ["hours", "days"] }` |

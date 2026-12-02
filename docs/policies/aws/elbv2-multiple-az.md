@@ -16,7 +16,7 @@ This rule is covered by the [elbv2-multiple-az](https://github.com/hashicorp/pre
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `minAvailabilityZones` | Minimum number of Availability Zones | `string` | `"2"` | `{ allowed_values: ["2", "3", "4", "5", "6"] }` |
+| `minAvailabilityZones` | Minimum number of Availability Zones | `number` | `2` | `{ min: 2, max: 6, integer: true }` |
 
 ## Policy Results
 

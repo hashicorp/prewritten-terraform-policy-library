@@ -16,7 +16,7 @@ This rule is covered by the [redshift-serverless-namespace-should-be-encrypted-w
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `redshift-serverless-kmsKeyArns` | A list of Amazon Resource Names (ARNs) of AWS KMS keys to include in the evaluation. The control generates a FAILED finding if a Redshift Serverless namespace isn't encrypted with a KMS key in the list. | `string` | `""` | `{ format: csv, max_items: 3 }` |
+| `redshift-serverless-kmsKeyArns` | A list of Amazon Resource Names (ARNs) of AWS KMS keys to include in the evaluation. The control generates a FAILED finding if a Redshift Serverless namespace isn't encrypted with a KMS key in the list. | `list(string)` | `[]` | `{ max_items: 3 }` |
 
 ## Policy Results
 

@@ -18,7 +18,7 @@ This rule is covered by the [elb-logging-enabled](https://github.com/hashicorp/p
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `s3_bucket_names` | Comma-separated list of Amazon S3 bucket names for Amazon ELB to deliver the log files. | `string` | `""` | `{ format: csv }` |
+| `s3_bucket_names` | List of Amazon S3 bucket names for Amazon ELB to deliver the log files. | `list(string)` | `[]` | - |
 
 ## Policy Results
 
