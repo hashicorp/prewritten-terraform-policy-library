@@ -17,13 +17,13 @@ input "cloudtrail-s3-dataevents-enabled-enforcement-level" {
 }
 
 input "cloudtrail-s3-dataevents-enabled-s3_bucket_names" {
-  type        = string
-  default     = ""
-  description = "Comma-separated list of S3 bucket names for which S3 data-event logging must be enabled by at least one trail. Empty string (default) requires logging for all S3 buckets."
+  type        = list(string)
+  default     = []
+  description = "List of S3 bucket names for which S3 data-event logging must be enabled by at least one trail. An empty list (default) requires logging for all S3 buckets."
 }
 
 locals {
-  s3de_targets     = [for b in core::split(",", input.cloudtrail-s3-dataevents-enabled-s3_bucket_names) : core::trimspace(b) if core::trimspace(b) != ""]
+  s3de_targets     = [for b in input.cloudtrail-s3-dataevents-enabled-s3_bucket_names : b]
   s3de_all_buckets = ["", "arn:aws:s3:::*/*", "arn:aws:s3:::", "arn:aws:s3"]
 
   s3de_trails = [for t in core::getresources("aws_cloudtrail", {}) : {

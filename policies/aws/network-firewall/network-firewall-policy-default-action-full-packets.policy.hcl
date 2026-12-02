@@ -17,8 +17,8 @@ input "network-firewall-policy-default-action-full-packets-enforcement-level" {
 }
 
 input "statelessDefaultActions" {
-    type = string
-    default = "aws:drop,aws:forward_to_sfe"
+    type = list(string)
+    default = ["aws:drop", "aws:forward_to_sfe"]
 }
 
 resource_policy "aws_networkfirewall_firewall_policy" "stateless_default_action_check" {
@@ -26,7 +26,7 @@ resource_policy "aws_networkfirewall_firewall_policy" "stateless_default_action_
     filter = attrs.firewall_policy != null
 
     locals {
-        input_matches_supported_values = input.statelessDefaultActions == "aws:drop,aws:forward_to_sfe" || input.statelessDefaultActions == "aws:forward_to_sfe,aws:drop"
+        input_matches_supported_values = input.statelessDefaultActions == core::tolist(["aws:drop", "aws:forward_to_sfe"]) || input.statelessDefaultActions == core::tolist(["aws:forward_to_sfe", "aws:drop"])
         stateless_actions = core::try(attrs.firewall_policy[0].stateless_default_actions, [])
         stateless_actions_display = core::join(", ", local.stateless_actions)
         
@@ -41,11 +41,11 @@ resource_policy "aws_networkfirewall_firewall_policy" "stateless_default_action_
 
     enforce {
         condition = local.input_matches_supported_values
-        error_message = "input.statelessDefaultActions must remain 'aws:drop,aws:forward_to_sfe' because this AWS control is not customizable"
+        error_message = "input.statelessDefaultActions must remain ['aws:drop', 'aws:forward_to_sfe'] because this AWS control is not customizable"
     }
 
     enforce {
         condition = local.is_compliant
-        error_message = "Network Firewall policy has non-compliant stateless default action. Current actions: ${local.stateless_actions_display}. The allowed full-packet default actions from input.statelessDefaultActions='${input.statelessDefaultActions}' are aws:drop and aws:forward_to_sfe. The policy fails if aws:pass is selected. Update 'stateless_default_actions' to use a compliant action"
+        error_message = "Network Firewall policy has non-compliant stateless default action. Current actions: ${local.stateless_actions_display}. The allowed full-packet default actions from input.statelessDefaultActions='${core::join(",", input.statelessDefaultActions)}' are aws:drop and aws:forward_to_sfe. The policy fails if aws:pass is selected. Update 'stateless_default_actions' to use a compliant action"
     }
 }

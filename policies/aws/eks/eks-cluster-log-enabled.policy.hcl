@@ -17,8 +17,8 @@ input "eks-cluster-log-enabled-enforcement-level" {
 }
 
 input "eks_log_types" {
-    type = string
-    default = ""
+    type = list(string)
+    default = []
 }
 
 resource_policy "aws_eks_cluster" "audit_logging_enabled" {
@@ -27,11 +27,11 @@ resource_policy "aws_eks_cluster" "audit_logging_enabled" {
         enabled_log_types_raw = core::try(attrs.enabled_cluster_log_types, null)
         enabled_log_types = local.enabled_log_types_raw != null ? local.enabled_log_types_raw : []
         audit_enabled = core::contains(local.enabled_log_types, "audit")
-        valid_input = core::contains(core::split(",", input.eks_log_types), "audit")
+        valid_input = core::contains(input.eks_log_types, "audit")
         input_logs_not_enabled = local.valid_input ? core::contain([
             for type in input.eks_log_types : core::contains(local.enabled_log_types, type)
         ], false) : false
-        input_condition = input.eks_log_types != "" ? local.input_logs_not_enabled : true
+        input_condition = core::length(input.eks_log_types) > 0 ? local.input_logs_not_enabled : true
     }
 
     enforce {

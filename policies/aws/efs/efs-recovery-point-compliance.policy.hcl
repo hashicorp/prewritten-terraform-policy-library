@@ -16,14 +16,9 @@ input "efs-recovery-point-compliance-enforcement-level" {
   default = "advisory"
 }
 
-input "efs-recovery-point-compliance-recovery_point_max_age_hours" {
-  type    = number
-  default = 24
-}
-
 input "efs-recovery-point-compliance-resource_tags" {
-  type    = string
-  default = ""
+  type    = map(string)
+  default = {}
 }
 
 input "efs-recovery-point-compliance-resource_id" {
@@ -43,13 +38,9 @@ input "efs-recovery-point-compliance-recovery_point_age_unit" {
 
 locals {
   efsrp_required_hours = (
-    (input.efs-recovery-point-compliance-recovery_point_age_value != 1 || input.efs-recovery-point-compliance-recovery_point_age_unit != "days")
-    ? (
-      input.efs-recovery-point-compliance-recovery_point_age_unit == "hours"
-      ? input.efs-recovery-point-compliance-recovery_point_age_value
-      : input.efs-recovery-point-compliance-recovery_point_age_value * 24
-    )
-    : input.efs-recovery-point-compliance-recovery_point_max_age_hours
+    input.efs-recovery-point-compliance-recovery_point_age_unit == "hours"
+    ? input.efs-recovery-point-compliance-recovery_point_age_value
+    : input.efs-recovery-point-compliance-recovery_point_age_value * 24
   )
 
   efsrp_all_backup_plans      = core::getresources("aws_backup_plan", {})
@@ -88,9 +79,6 @@ locals {
 
   efsrp_compliant_plan_ids = [for p in local.efsrp_plan_hours : p.id if core::length([for h in p.hours : h if h <= local.efsrp_required_hours]) > 0]
 
-  efsrp_resource_tags_raw    = core::try(input.efs-recovery-point-compliance-resource_tags, "")
-  efsrp_resource_tags_filter = local.efsrp_resource_tags_raw != "" ? core::try(core::jsondecode(local.efsrp_resource_tags_raw), {}) : {}
-
   efsrp_selections_normalized = [for selres in local.efsrp_all_backup_selections : {
     plan_id        = core::try(selres.plan_id, "")
     resources      = core::try(selres.resources, null) != null ? core::try(selres.resources, null) : []
@@ -112,8 +100,8 @@ resource_policy "aws_efs_file_system" "efs_recovery_point_compliance" {
     (input.efs-recovery-point-compliance-resource_id == "" ? true : (core::try(attrs.id, "") == input.efs-recovery-point-compliance-resource_id || core::try(attrs.arn, "") == input.efs-recovery-point-compliance-resource_id))
     &&
     (
-      local.efsrp_resource_tags_raw == "" ? true :
-      core::length([for k, v in local.efsrp_resource_tags_filter : k if core::try(core::try(attrs.tags, {})[k], "") != v]) == 0
+      core::length(input.efs-recovery-point-compliance-resource_tags) == 0 ||
+      core::length([for k, v in input.efs-recovery-point-compliance-resource_tags : k if core::try(core::try(attrs.tags, {})[k], null) != v]) == 0
     )
   )
 

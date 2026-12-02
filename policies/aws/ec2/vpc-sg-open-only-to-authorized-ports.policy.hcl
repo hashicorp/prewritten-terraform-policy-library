@@ -16,34 +16,29 @@ input "vpc-sg-open-only-to-authorized-ports-enforcement-level" {
 }
 
 input "authorizedTcpPorts" {
-  type    = string
-  default = "80,443"
+  type    = list(number)
+  default = [80, 443]
 }
 
 input "authorizedUdpPorts" {
-  type    = string
-  default = ""
+  type    = list(number)
+  default = []
 }
 
 locals {
  
-  authorized_tcp_ports = input.authorizedTcpPorts != "" ? [
-    for p in core::split(",", input.authorizedTcpPorts) : core::try(core::jsondecode(core::trimspace(p)), -1)
-  ] : []
-
-  authorized_udp_ports = input.authorizedUdpPorts != "" ? [
-    for p in core::split(",", input.authorizedUdpPorts) : core::try(core::jsondecode(core::trimspace(p)), -1)
-  ] : []
+  authorized_tcp_ports = input.authorizedTcpPorts
+  authorized_udp_ports = input.authorizedUdpPorts
 
   # Input validation: lists must contain between 1 and 32 entries (UDP may be empty),
-  # and every entry must have parsed to a non-negative integer.
+  # and every entry must be a valid port number (1-65535).
   valid_tcp_port_count   = core::length(local.authorized_tcp_ports) >= 1 && core::length(local.authorized_tcp_ports) <= 32
-  tcp_ports_all_numeric  = core::length([for p in local.authorized_tcp_ports : p if p == -1]) == 0
-  valid_tcp_ports        = local.valid_tcp_port_count && local.tcp_ports_all_numeric
+  tcp_ports_in_range     = core::length([for p in local.authorized_tcp_ports : p if p < 1 || p > 65535 || p != core::floor(p)]) == 0
+  valid_tcp_ports        = local.valid_tcp_port_count && local.tcp_ports_in_range
 
-  valid_udp_port_count   = input.authorizedUdpPorts == "" || (core::length(local.authorized_udp_ports) >= 1 && core::length(local.authorized_udp_ports) <= 32)
-  udp_ports_all_numeric  = core::length([for p in local.authorized_udp_ports : p if p == -1]) == 0
-  valid_udp_ports        = local.valid_udp_port_count && local.udp_ports_all_numeric
+  valid_udp_port_count   = core::length(local.authorized_udp_ports) == 0 || (core::length(local.authorized_udp_ports) >= 1 && core::length(local.authorized_udp_ports) <= 32)
+  udp_ports_in_range     = core::length([for p in local.authorized_udp_ports : p if p < 1 || p > 65535 || p != core::floor(p)]) == 0
+  valid_udp_ports        = local.valid_udp_port_count && local.udp_ports_in_range
 
   public_ipv4_cidr_pattern = "^0\\.0\\.0\\.0/[0-7]$"
   public_ipv6_cidr_pattern = "^::/[0-7]$"
@@ -97,12 +92,12 @@ resource_policy "aws_security_group" "restrict_unrestricted_ingress" {
 
   enforce {
     condition     = local.valid_tcp_ports
-    error_message = "input.authorizedTcpPorts must be a comma-separated list of 1 to 32 numeric TCP port values."
+    error_message = "input.authorizedTcpPorts must be a list of 1 to 32 TCP port numbers (1-65535)."
   }
 
   enforce {
     condition     = local.valid_udp_ports
-    error_message = "input.authorizedUdpPorts must be empty or a comma-separated list of 1 to 32 numeric UDP port values."
+    error_message = "input.authorizedUdpPorts must be empty or a list of 1 to 32 UDP port numbers (1-65535)."
   }
 
   enforce {
@@ -141,12 +136,12 @@ resource_policy "aws_vpc_security_group_ingress_rule" "restrict_unrestricted_ing
 
   enforce {
     condition     = local.valid_tcp_ports
-    error_message = "input.authorizedTcpPorts must be a comma-separated list of 1 to 32 numeric TCP port values."
+    error_message = "input.authorizedTcpPorts must be a list of 1 to 32 TCP port numbers (1-65535)."
   }
 
   enforce {
     condition     = local.valid_udp_ports
-    error_message = "input.authorizedUdpPorts must be empty or a comma-separated list of 1 to 32 numeric UDP port values."
+    error_message = "input.authorizedUdpPorts must be empty or a list of 1 to 32 UDP port numbers (1-65535)."
   }
 
   enforce {

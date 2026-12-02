@@ -8,7 +8,7 @@ policytest {
 }
 
 inputs  {
-    minAvailabilityZones = "1"
+    minAvailabilityZones = 1
   }
 
 # Fail Case: invalid minAvailabilityZones input (below valid range of 2)

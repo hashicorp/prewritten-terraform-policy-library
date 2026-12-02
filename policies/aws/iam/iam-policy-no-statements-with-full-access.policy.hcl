@@ -17,17 +17,13 @@ input "iam-policy-no-statements-with-full-access-enforcement-level" {
 }
 
 input "excludePermissionBoundaryPolicy" {
-    type = string
-    default = "false"
+    type = bool
+    default = false
 }
 
 locals {
     all_iam_roles = core::getresources("aws_iam_role", {})
     all_iam_users = core::getresources("aws_iam_user", {})
-
-    # Centralised input validation so it is enforced even when no aws_iam_policy
-    # resources exist in the plan (every resource_policy block re-uses this).
-    valid_exclude_input = input.excludePermissionBoundaryPolicy == "true" || input.excludePermissionBoundaryPolicy == "false"
 }
 
 resource_policy "aws_iam_policy" "deny_service_wildcards" {
@@ -49,7 +45,7 @@ resource_policy "aws_iam_policy" "deny_service_wildcards" {
         ]
 
         is_permission_boundary_policy = core::length(local.attached_permission_boundary_roles) + core::length(local.attached_permission_boundary_users) > 0
-        exclude_permission_boundary = input.excludePermissionBoundaryPolicy == "true"
+        exclude_permission_boundary = input.excludePermissionBoundaryPolicy
         should_evaluate = !(local.exclude_permission_boundary && local.is_permission_boundary_policy)
 
         violating_actions = [
@@ -77,11 +73,6 @@ resource_policy "aws_iam_policy" "deny_service_wildcards" {
                 || core::try(core::length(core::regexall("^[^:*]+:\\*$", core::try(statement.NotAction, ""))), 0) > 0
             )
         ]
-    }
-
-    enforce {
-        condition = local.valid_exclude_input
-        error_message = "input.excludePermissionBoundaryPolicy must be 'true' or 'false'. Current value: '${input.excludePermissionBoundaryPolicy}'."
     }
 
     enforce {
@@ -129,11 +120,6 @@ resource_policy "aws_iam_role_policy" "deny_service_wildcards" {
     }
 
     enforce {
-        condition = local.valid_exclude_input
-        error_message = "input.excludePermissionBoundaryPolicy must be 'true' or 'false'. Current value: '${input.excludePermissionBoundaryPolicy}'."
-    }
-
-    enforce {
         condition = core::length(local.violating_actions) == 0
         error_message = "IAM role inline policy '${core::try(attrs.name, "unnamed-role-policy")}' must not allow full service wildcard actions such as 'ec2:*' in Allow statements"
     }
@@ -178,11 +164,6 @@ resource_policy "aws_iam_user_policy" "deny_service_wildcards" {
     }
 
     enforce {
-        condition = local.valid_exclude_input
-        error_message = "input.excludePermissionBoundaryPolicy must be 'true' or 'false'. Current value: '${input.excludePermissionBoundaryPolicy}'."
-    }
-
-    enforce {
         condition = core::length(local.violating_actions) == 0
         error_message = "IAM user inline policy '${core::try(attrs.name, "unnamed-user-policy")}' must not allow full service wildcard actions such as 'ec2:*' in Allow statements"
     }
@@ -224,11 +205,6 @@ resource_policy "aws_iam_group_policy" "deny_service_wildcards" {
                 || core::try(core::length(core::regexall("^[^:*]+:\\*$", core::try(statement.NotAction, ""))), 0) > 0
             )
         ]
-    }
-
-    enforce {
-        condition = local.valid_exclude_input
-        error_message = "input.excludePermissionBoundaryPolicy must be 'true' or 'false'. Current value: '${input.excludePermissionBoundaryPolicy}'."
     }
 
     enforce {

@@ -41,8 +41,8 @@ input "targetTransitionStorageClass" {
 }
 
 input "bucketNames" {
-  type    = string
-  default = ""
+  type    = list(string)
+  default = []
 }
 
 locals {
@@ -70,10 +70,10 @@ resource_policy "aws_s3_bucket" "lifecycle_policy_check" {
     lifecycle              = local.has_lifecycle_resource ? local.matching_lifecycles[0] : null
     rules                  = core::try(local.lifecycle.rule, [])
 
-    # bucketNames scoping (CSV). Use a ternary so we never reference
+    # bucketNames scoping. Use a ternary so we never reference
     # bucket_name (which may be unknown at plan time) when no scope filter
     # was provided.
-    bucket_in_scope = input.bucketNames == "" ? true : core::contains(core::split(",", input.bucketNames), local.bucket_name)
+    bucket_in_scope = core::length(input.bucketNames) == 0 ? true : core::contains(input.bucketNames, local.bucket_name)
 
     # An "active" rule is Enabled and performs a lifecycle action.
     enabled_rules = [

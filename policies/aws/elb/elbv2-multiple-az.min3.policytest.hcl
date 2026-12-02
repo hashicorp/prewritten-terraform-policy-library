@@ -7,7 +7,7 @@ policytest {
 }
 
 inputs  {
-  minAvailabilityZones = "3"
+  minAvailabilityZones = 3
 }
 
 # Shared subnets (3 distinct AZs)

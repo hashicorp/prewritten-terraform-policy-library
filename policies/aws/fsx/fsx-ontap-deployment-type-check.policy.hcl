@@ -17,15 +17,14 @@ input "fsx-ontap-deployment-type-check-enforcement-level" {
 }
 
 input "ontap_deployment_types" {
-    type = string
-    default = "MULTI_AZ_1,MULTI_AZ_2"
+    type = list(string)
+    default = ["MULTI_AZ_1", "MULTI_AZ_2"]
 }
 
 resource_policy "aws_fsx_ontap_file_system" "ontap_multi_az_deployment" {
     enforcement_level = input.fsx-ontap-deployment-type-check-enforcement-level
     locals {
-        ontap_trimmed_input = core::trimspace(input.ontap_deployment_types)
-        inputs = [for split in core::split(",", local.ontap_trimmed_input) : core::trimspace(split)]
+        inputs = input.ontap_deployment_types
         has_invalid_input = core::contains([
             for deployment_value in local.inputs: deployment_value == "MULTI_AZ_1" || deployment_value == "MULTI_AZ_2"
         ], false)

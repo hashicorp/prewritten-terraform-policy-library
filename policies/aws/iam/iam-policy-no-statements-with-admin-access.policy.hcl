@@ -17,8 +17,8 @@ input "iam-policy-no-statements-with-admin-access-enforcement-level" {
 }
 
 input "excludePermissionBoundaryPolicy_admin" {
-    type    = string
-    default = "false"
+    type    = bool
+    default = false
 }
 
 locals {
@@ -88,7 +88,7 @@ resource_policy "aws_iam_policy" "deny_full_admin_privileges" {
         ]
 
         is_permission_boundary_policy = core::length(local.attached_permission_boundary_roles) + core::length(local.attached_permission_boundary_users) > 0
-        exclude_permission_boundary   = input.excludePermissionBoundaryPolicy_admin == "true"
+        exclude_permission_boundary   = input.excludePermissionBoundaryPolicy_admin
         should_evaluate               = !(local.exclude_permission_boundary && local.is_permission_boundary_policy)
         has_admin_access              = core::length(local.admin_statements) > 0
     }

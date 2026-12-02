@@ -7,7 +7,10 @@ policytest {
 }
 
 inputs {
-  cloudWatchLogGroupArns = "arn:aws:logs:us-east-1:123456789012:log-group:/aws/stepfunctions/approved-a:*,arn:aws:logs:us-east-1:123456789012:log-group:/aws/stepfunctions/approved-b:*"
+  cloudWatchLogGroupArns = [
+    "arn:aws:logs:us-east-1:123456789012:log-group:/aws/stepfunctions/approved-a:*",
+    "arn:aws:logs:us-east-1:123456789012:log-group:/aws/stepfunctions/approved-b:*",
+  ]
 }
 
 # Pass case: log_destination matches one of the allowed CloudWatch log group ARNs

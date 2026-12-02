@@ -17,8 +17,8 @@ input "efs-filesystem-ct-encrypted-enforcement-level" {
 }
 
 input "efs_kms_key_arns" {
-    type = string
-    default = ""
+    type = list(string)
+    default = []
 }
 
 resource_policy "aws_efs_file_system" "encryption_at_rest" {
@@ -27,8 +27,8 @@ resource_policy "aws_efs_file_system" "encryption_at_rest" {
         is_encrypted = core::try(attrs.encrypted, false)
         kms_key_id = core::try(attrs.kms_key_id, "")
 
-        has_efs_input = input.efs_kms_key_arns != ""
-        valid_key = local.has_efs_input ? core::contains(core::split(",", input.efs_kms_key_arns), local.kms_key_id) : true
+        has_efs_input = core::length(input.efs_kms_key_arns) > 0
+        valid_key = local.has_efs_input ? core::contains(input.efs_kms_key_arns, local.kms_key_id) : true
     }
 
     enforce {

@@ -17,8 +17,8 @@ input "cloudfront-ssl-policy-check-enforcement-level" {
 }
 
 input "securityPolicies" {
-  type = string
-  default = "TLSv1.2_2021,TLSv1.2_2025,TLSv1.3_2025"
+  type = list(string)
+  default = ["TLSv1.2_2021", "TLSv1.2_2025", "TLSv1.3_2025"]
 }
 
 resource_policy "aws_cloudfront_distribution" "recommended_tls_security_policy" {
@@ -37,19 +37,19 @@ resource_policy "aws_cloudfront_distribution" "recommended_tls_security_policy" 
     uses_custom_ssl_certificate = core::try((local.acm_certificate_arn != null && local.acm_certificate_arn != "") || (local.iam_certificate_id != null && local.iam_certificate_id != ""), false)
     requires_evaluation = core::try(local.uses_custom_ssl_certificate && local.cloudfront_default_certificate == false, false)
 
-    expected_security_policies = "TLSv1.2_2021,TLSv1.2_2025,TLSv1.3_2025"
+    expected_security_policies = core::tolist(["TLSv1.2_2021", "TLSv1.2_2025", "TLSv1.3_2025"])
     input_matches_supported_values = input.securityPolicies == local.expected_security_policies
-    recommended_tls_policies = core::split(",", input.securityPolicies)
+    recommended_tls_policies = input.securityPolicies
     uses_recommended_tls_policy = core::try(local.minimum_protocol_version != null && core::contains(local.recommended_tls_policies, local.minimum_protocol_version), false)
   }
 
   enforce {
     condition = local.input_matches_supported_values
-    error_message = "input.securityPolicies must remain 'TLSv1.2_2021,TLSv1.2_2025,TLSv1.3_2025' because this AWS control is not customizable"
+    error_message = "input.securityPolicies must remain ['TLSv1.2_2021', 'TLSv1.2_2025', 'TLSv1.3_2025'] because this AWS control is not customizable"
   }
 
   enforce {
     condition = local.requires_evaluation == false || local.uses_recommended_tls_policy
-    error_message = "CloudFront distribution must use one of the recommended TLS security policies from input.securityPolicies='${input.securityPolicies}' when configured with a custom SSL certificate. Current minimum_protocol_version: ${local.minimum_protocol_version}"
+    error_message = "CloudFront distribution must use one of the recommended TLS security policies from input.securityPolicies='${core::join(",", input.securityPolicies)}' when configured with a custom SSL certificate. Current minimum_protocol_version: ${local.minimum_protocol_version}"
   }
 }

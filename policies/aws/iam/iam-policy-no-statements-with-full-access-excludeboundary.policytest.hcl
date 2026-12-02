@@ -1,13 +1,13 @@
 # Copyright IBM Corp. 2026
 
-# Tests with excludePermissionBoundaryPolicy = "true".
+# Tests with excludePermissionBoundaryPolicy = true.
 
 policytest {
   targets = ["iam-policy-no-statements-with-full-access.policy.hcl"]
 }
 
 inputs {
-  excludePermissionBoundaryPolicy = "true"
+  excludePermissionBoundaryPolicy = true
 }
 
 # PASS - permissions boundary policy with ec2:* is excluded from evaluation
@@ -26,7 +26,7 @@ resource "aws_iam_user" "user_with_permission_boundary_excluded" {
   }
 }
 
-# FAIL - excludePermissionBoundaryPolicy = "true" must NOT exempt a regular
+# FAIL - excludePermissionBoundaryPolicy = true must NOT exempt a regular
 # customer-managed policy that is not attached as anyone's permissions boundary.
 # This is the negative pairing for the PASS case above: if the exclusion logic
 # were hard-coded to skip every policy, this would also pass (wrongly).

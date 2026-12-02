@@ -17,16 +17,16 @@ input "redshift-default-admin-check-enforcement-level" {
 }
 
 input "valid_admin_usernames" {
-    type = string
-    default = "awsuser"
+    type = list(string)
+    default = ["awsuser"]
 }
 
 resource_policy "aws_redshift_cluster" "default-admin-check" {
   enforcement_level = input.redshift-default-admin-check-enforcement-level
   locals {
     username = core::try(attrs.master_username, "awsuser")
-    valid_admin_usernames_provided = input.valid_admin_usernames != "awsuser"
-    valid_usernames = local.valid_admin_usernames_provided ? core::contains(core::split(",", input.valid_admin_usernames), local.username) : true
+    valid_admin_usernames_provided = input.valid_admin_usernames != core::tolist(["awsuser"])
+    valid_usernames = local.valid_admin_usernames_provided ? core::contains(input.valid_admin_usernames, local.username) : true
   }
   
   enforce {
