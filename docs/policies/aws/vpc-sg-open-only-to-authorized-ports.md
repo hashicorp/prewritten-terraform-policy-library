@@ -16,6 +16,13 @@ Security groups provide stateful filtering of ingress and egress network traffic
 
 This rule is covered by the [vpc-sg-open-only-to-authorized-ports](https://github.com/hashicorp/prewritten-terraform-policy-library/blob/main/policies/aws/ec2/vpc-sg-open-only-to-authorized-ports.policy.hcl) policy.
 
+## Parameters
+
+| Parameter | Description | Type | Default | Constraints |
+| --- | --- | --- | --- | --- |
+| `authorizedTcpPorts` | List of authorized TCP ports | `list(number)` | `[80, 443]` | `{ integer: true, min: 1, max: 65535, max_items: 32 }` |
+| `authorizedUdpPorts` | List of authorized UDP ports | `list(number)` | `[]` | `{ integer: true, min: 1, max: 65535, max_items: 32 }` |
+
 ## Policy Results
 
 ```bash

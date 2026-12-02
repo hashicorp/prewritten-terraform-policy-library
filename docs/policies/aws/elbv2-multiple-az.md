@@ -12,6 +12,12 @@ Elastic Load Balancing automatically distributes your incoming traffic across mu
 
 This rule is covered by the [elbv2-multiple-az](https://github.com/hashicorp/prewritten-terraform-policy-library/blob/main/policies/aws/elb/elbv2-multiple-az.policy.hcl) policy.
 
+## Parameters
+
+| Parameter | Description | Type | Default | Constraints |
+| --- | --- | --- | --- | --- |
+| `minAvailabilityZones` | Minimum number of Availability Zones | `number` | `2` | `{ min: 2, max: 6, integer: true }` |
+
 ## Policy Results
 
 ```bash
