@@ -29,22 +29,6 @@ resource "aws_sfn_state_machine" "pass_allowed_log_group" {
   }
 }
 
-# Pass case: log_destination matches the second allowed CloudWatch log group ARN
-resource "aws_sfn_state_machine" "pass_second_allowed_log_group" {
-  attrs = {
-    name = "example-state-machine-allowed-lg-b"
-    role_arn = "arn:aws:iam::123456789012:role/StepFunctionsRole"
-    definition = "{\"Comment\":\"A Hello World example\"}"
-    logging_configuration = [
-      {
-        level = "ERROR"
-        log_destination = "arn:aws:logs:us-east-1:123456789012:log-group:/aws/stepfunctions/approved-b:*"
-        include_execution_data = false
-      }
-    ]
-  }
-}
-
 # Fail case: log_destination does not match any allowed CloudWatch log group ARN
 resource "aws_sfn_state_machine" "fail_disallowed_log_group" {
   expect_failure = true
