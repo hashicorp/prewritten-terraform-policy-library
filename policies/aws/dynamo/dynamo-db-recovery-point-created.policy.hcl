@@ -16,14 +16,9 @@ input "dynamo-db-recovery-point-created-enforcement-level" {
   default = "advisory"
 }
 
-input "dynamo-db-recovery-point-created-backup_period_days" {
-  type    = number
-  default = 1
-}
-
 input "dynamo-db-recovery-point-created-resource_tags" {
-  type    = string
-  default = ""
+  type    = map(string)
+  default = {}
 }
 
 input "dynamo-db-recovery-point-created-resource_id" {
@@ -42,11 +37,7 @@ input "dynamo-db-recovery-point-created-recovery_point_age_unit" {
 }
 
 locals {
-  ddbrp_recovery_params_customized = input.dynamo-db-recovery-point-created-recovery_point_age_value != 1 || input.dynamo-db-recovery-point-created-recovery_point_age_unit != "days"
-
-  ddbrp_required_hours = local.ddbrp_recovery_params_customized ? (
-    input.dynamo-db-recovery-point-created-recovery_point_age_unit == "hours" ? input.dynamo-db-recovery-point-created-recovery_point_age_value : input.dynamo-db-recovery-point-created-recovery_point_age_value * 24
-  ) : input.dynamo-db-recovery-point-created-backup_period_days * 24
+  ddbrp_required_hours = input.dynamo-db-recovery-point-created-recovery_point_age_unit == "hours" ? input.dynamo-db-recovery-point-created-recovery_point_age_value : input.dynamo-db-recovery-point-created-recovery_point_age_value * 24
 
   ddbrp_all_backup_plans      = core::getresources("aws_backup_plan", {})
   ddbrp_all_backup_selections = core::getresources("aws_backup_selection", {})
@@ -93,10 +84,10 @@ resource_policy "aws_dynamodb_table" "recovery_point_created" {
     (input.dynamo-db-recovery-point-created-resource_id == "" ? true : core::try(attrs.name, "") == input.dynamo-db-recovery-point-created-resource_id)
     &&
     (
-      input.dynamo-db-recovery-point-created-resource_tags == "" ? true :
+      core::length(input.dynamo-db-recovery-point-created-resource_tags) == 0 ||
       core::alltrue([
-        for k, v in core::try(core::jsondecode(input.dynamo-db-recovery-point-created-resource_tags), {}) :
-        core::try(core::try(attrs.tags, {})[k], "__missing__") == v
+        for k, v in input.dynamo-db-recovery-point-created-resource_tags :
+        core::try(core::try(attrs.tags, {})[k], null) == v
       ])
     )
   )

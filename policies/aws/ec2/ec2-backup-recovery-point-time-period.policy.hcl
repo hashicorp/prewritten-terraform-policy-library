@@ -17,18 +17,13 @@ input "ec2-backup-recovery-point-time-period-enforcement-level" {
 }
 
 input "ec2-backup-recovery-point-time-period-resource_tags" {
-  type    = string
-  default = ""
+  type    = map(string)
+  default = {}
 }
 
 input "ec2-backup-recovery-point-time-period-resource_id" {
   type    = string
   default = ""
-}
-
-input "ec2-backup-recovery-point-time-period-max_recovery_point_age_hours" {
-  type    = number
-  default = 24
 }
 
 input "ec2-backup-recovery-point-time-period-recovery_point_age_value" {
@@ -42,7 +37,7 @@ input "ec2-backup-recovery-point-time-period-recovery_point_age_unit" {
 }
 
 locals {
-  ec2rp_required_hours = (input.ec2-backup-recovery-point-time-period-recovery_point_age_value != 1 || input.ec2-backup-recovery-point-time-period-recovery_point_age_unit != "days") ? (input.ec2-backup-recovery-point-time-period-recovery_point_age_unit == "hours" ? input.ec2-backup-recovery-point-time-period-recovery_point_age_value : input.ec2-backup-recovery-point-time-period-recovery_point_age_value * 24) : input.ec2-backup-recovery-point-time-period-max_recovery_point_age_hours
+  ec2rp_required_hours = input.ec2-backup-recovery-point-time-period-recovery_point_age_unit == "hours" ? input.ec2-backup-recovery-point-time-period-recovery_point_age_value : input.ec2-backup-recovery-point-time-period-recovery_point_age_value * 24
 
   ec2rp_all_backup_plans      = core::getresources("aws_backup_plan", {})
   ec2rp_all_backup_selections = core::getresources("aws_backup_selection", {})
@@ -91,8 +86,7 @@ resource_policy "aws_instance" "backup_recovery_point_time_period" {
     instance_tags     = local.instance_tags_raw != null ? local.instance_tags_raw : {}
 
     resource_id_in_scope   = input.ec2-backup-recovery-point-time-period-resource_id == "" ? true : (local.instance_id == input.ec2-backup-recovery-point-time-period-resource_id || local.instance_arn == input.ec2-backup-recovery-point-time-period-resource_id)
-    resource_tags_filter   = input.ec2-backup-recovery-point-time-period-resource_tags == "" ? {} : core::try(core::jsondecode(input.ec2-backup-recovery-point-time-period-resource_tags), {})
-    resource_tags_in_scope = input.ec2-backup-recovery-point-time-period-resource_tags == "" ? true : core::length([for k, v in local.resource_tags_filter : k if core::try(local.instance_tags[k], "") == v]) == core::length(local.resource_tags_filter)
+    resource_tags_in_scope = core::length(input.ec2-backup-recovery-point-time-period-resource_tags) == 0 || core::length([for k, v in input.ec2-backup-recovery-point-time-period-resource_tags : k if core::try(local.instance_tags[k], null) == v]) == core::length(input.ec2-backup-recovery-point-time-period-resource_tags)
     in_scope               = local.resource_id_in_scope && local.resource_tags_in_scope
 
     matching_compliant_selections = [for sel in local.ec2rp_all_backup_selections : sel if core::length([for ref in(core::try(sel.not_resources, null) == null ? [] : sel.not_resources) : ref if ref == "*" || (local.instance_arn != "" && ref == local.instance_arn) || (local.instance_id != "" && core::endswith(ref, ":instance/${local.instance_id}"))]) == 0 && (core::length((core::try(sel.resources, null) == null ? [] : sel.resources)) > 0 || core::length((core::try(sel.selection_tag, null) == null ? [] : sel.selection_tag)) > 0 || core::length((core::try(sel.condition, null) == null ? [] : sel.condition)) > 0) && (core::length((core::try(sel.resources, null) == null ? [] : sel.resources)) == 0 || core::length([for ref in(core::try(sel.resources, null) == null ? [] : sel.resources) : ref if ref == "*" || (local.instance_arn != "" && ref == local.instance_arn) || (local.instance_id != "" && core::endswith(ref, ":instance/${local.instance_id}"))]) > 0) && (core::length((core::try(sel.selection_tag, null) == null ? [] : sel.selection_tag)) == 0 || core::length([for t in(core::try(sel.selection_tag, null) == null ? [] : sel.selection_tag) : t if core::try(t.type, "") == "STRINGEQUALS" && core::try(local.instance_tags[core::try(t.key, "")], "") == core::try(t.value, "")]) == core::length((core::try(sel.selection_tag, null) == null ? [] : sel.selection_tag))) && (core::length((core::try(sel.condition, null) == null ? [] : sel.condition)) == 0 || (core::length(core::try((core::try(sel.condition, null) == null ? [] : sel.condition)[0].string_equals, [])) == core::length([for e in core::try((core::try(sel.condition, null) == null ? [] : sel.condition)[0].string_equals, []) : e if core::try(local.instance_tags[core::startswith(core::try(e.key, ""), "aws:ResourceTag/") ? core::try(core::split("aws:ResourceTag/", core::try(e.key, "")), [""])[1] : core::try(e.key, "")], "") == core::try(e.value, "")]) && core::length(core::try((core::try(sel.condition, null) == null ? [] : sel.condition)[0].string_not_equals, [])) == core::length([for e in core::try((core::try(sel.condition, null) == null ? [] : sel.condition)[0].string_not_equals, []) : e if core::try(local.instance_tags[core::startswith(core::try(e.key, ""), "aws:ResourceTag/") ? core::try(core::split("aws:ResourceTag/", core::try(e.key, "")), [""])[1] : core::try(e.key, "")], "") != core::try(e.value, "")]))) && (core::contains(local.ec2rp_compliant_plan_ids, core::try(sel.plan_id, "")) || core::contains(local.ec2rp_compliant_plan_arns, core::try(sel.plan_id, "")))]

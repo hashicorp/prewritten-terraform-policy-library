@@ -16,14 +16,9 @@ input "ebs-backup-recovery-point-created-enforcement-level" {
   default = "advisory"
 }
 
-input "ebs-backup-recovery-point-created-max_hours_since_backup" {
-  type    = number
-  default = 24
-}
-
 input "ebs-backup-recovery-point-created-resource_tags" {
-  type    = string
-  default = ""
+  type    = map(string)
+  default = {}
 }
 
 input "ebs-backup-recovery-point-created-resource_id" {
@@ -45,11 +40,11 @@ locals {
   ebsrp_all_backup_plans      = core::getresources("aws_backup_plan", {})
   ebsrp_all_backup_selections = core::getresources("aws_backup_selection", {})
 
-  ebsrp_required_hours = (input.ebs-backup-recovery-point-created-recovery_point_age_value != 1 || input.ebs-backup-recovery-point-created-recovery_point_age_unit != "days") ? (
+  ebsrp_required_hours = (
     input.ebs-backup-recovery-point-created-recovery_point_age_unit == "hours"
     ? input.ebs-backup-recovery-point-created-recovery_point_age_value
     : input.ebs-backup-recovery-point-created-recovery_point_age_value * 24
-  ) : input.ebs-backup-recovery-point-created-max_hours_since_backup
+  )
 
   ebsrp_plan_rules = [for p in local.ebsrp_all_backup_plans : {
     id   = core::try(p.id, null) == null ? "" : p.id
@@ -97,10 +92,10 @@ resource_policy "aws_ebs_volume" "ebs_backup_recovery_point_created" {
     )
     &&
     (
-      input.ebs-backup-recovery-point-created-resource_tags == "" ? true :
+      core::length(input.ebs-backup-recovery-point-created-resource_tags) == 0 ||
       core::length([
-        for k, v in core::try(core::jsondecode(input.ebs-backup-recovery-point-created-resource_tags), {}) : k
-        if core::try((core::try(attrs.tags, null) != null ? attrs.tags : {})[k], "") != v
+        for k, v in input.ebs-backup-recovery-point-created-resource_tags : k
+        if core::try((core::try(attrs.tags, null) != null ? attrs.tags : {})[k], null) != v
       ]) == 0
     )
   )

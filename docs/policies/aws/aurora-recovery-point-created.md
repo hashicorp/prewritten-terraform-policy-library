@@ -10,13 +10,16 @@ This policy checks if a recovery point was created for Amazon Aurora DB clusters
 
 The policy evaluates `aws_rds_cluster` resources.
 
-Aurora clusters always have automated backups with a `backup_retention_period` of at least 1 day, so with the default `max_days_since_backup = 1` (input `aurora-recovery-point-created-max_days_since_backup`) every Aurora cluster passes through the automated-backup branch and the policy does not report a violation.
+The required period is set only by `aurora-recovery-point-created-recovery_point_age_value` and `aurora-recovery-point-created-recovery_point_age_unit` (default 1 `days`; unit is `hours` or `days`). A cluster is compliant if its `backup_retention_period` covers that period (`backup_retention_period * 24 >= required hours`), or if it is covered by an `aws_backup_selection` whose `aws_backup_plan` runs at least that often.
 
-To make the policy stricter, set the `aurora-recovery-point-created-max_days_since_backup` input to the minimum retention (in days) you require. For example, with the input set to 7, a cluster with `backup_retention_period = 1` fails unless it is also covered by an `aws_backup_selection` whose `aws_backup_plan` runs at least every `recovery_point_age_value` `recovery_point_age_unit`.
+Aurora clusters always have automated backups with a `backup_retention_period` of at least 1 day, so with the default period of 1 day every Aurora cluster passes through the automated-backup branch and the policy does not report a violation. To require more, set a longer period; for example, with 7 `days`, a cluster with `backup_retention_period = 1` fails unless it is also covered by a plan that runs at least every 7 days.
 
 ```hcl
-"aurora-recovery-point-created-max_days_since_backup" = 7
+"aurora-recovery-point-created-recovery_point_age_value" = 7
+"aurora-recovery-point-created-recovery_point_age_unit"  = "days"
 ```
+
+The `aurora-recovery-point-created-resource_tags` input is a `map(string)` (default `{}`). When it is not empty, only clusters that have all of the given tags with equal values are evaluated.
 
 Recovery points themselves are runtime state and are not visible in a Terraform plan; the policy checks the backup configuration that produces them.
 
