@@ -17,8 +17,8 @@ input "s3-bucket-blacklisted-actions-prohibited-enforcement-level" {
 }
 
 input "blacklisted_action_pattern" {
-  type    = string
-  default = "s3:DeleteBucketPolicy,s3:PutBucketAcl,s3:PutBucketPolicy,s3:PutEncryptionConfiguration,s3:PutObjectAcl"
+  type    = list(string)
+  default = ["s3:DeleteBucketPolicy", "s3:PutBucketAcl", "s3:PutBucketPolicy", "s3:PutEncryptionConfiguration", "s3:PutObjectAcl"]
 }
 
 resource_policy "aws_s3_bucket_policy" "s3-bucket-blacklisted-actions-prohibited" {
@@ -26,7 +26,7 @@ resource_policy "aws_s3_bucket_policy" "s3-bucket-blacklisted-actions-prohibited
   locals {
     policy_doc          = core::jsondecode(attrs.policy)
     # Normalise blacklisted actions to lowercase for case-insensitive comparison.
-    blacklisted_actions = [for a in core::split(",", input.blacklisted_action_pattern) : core::lower(a)]
+    blacklisted_actions = [for a in input.blacklisted_action_pattern : core::lower(a)]
 
     violating_statements = [
       for statement in core::try(local.policy_doc.Statement, []) : statement
@@ -64,6 +64,6 @@ resource_policy "aws_s3_bucket_policy" "s3-bucket-blacklisted-actions-prohibited
 
   enforce {
     condition     = !local.has_violation
-    error_message = "S3 bucket policy allows blacklisted actions (${input.blacklisted_action_pattern}) for cross-account or wildcard principals. Review and remove any Allow statements granting these actions to external or wildcard principals."
+    error_message = "S3 bucket policy allows blacklisted actions (${core::join(",", input.blacklisted_action_pattern)}) for cross-account or wildcard principals. Review and remove any Allow statements granting these actions to external or wildcard principals."
   }
 }

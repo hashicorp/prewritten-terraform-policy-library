@@ -7,8 +7,8 @@ policytest {
 }
 
 inputs {
-  authorizedTcpPorts = "22,443"
-  authorizedUdpPorts = "53"
+  authorizedTcpPorts = [22, 443]
+  authorizedUdpPorts = [53]
 }
 
 # PASS: Security group allowing custom authorized TCP port 22

@@ -17,8 +17,8 @@ input "redshift-cluster-kms-enabled-enforcement-level" {
 }
 
 input "redshift-cluster-kms-enabled-kms-key-arns" {
-    type = string
-    default = ""
+    type = list(string)
+    default = []
 }
 
 resource_policy "aws_redshift_cluster" "kms-enabled" {
@@ -26,8 +26,8 @@ resource_policy "aws_redshift_cluster" "kms-enabled" {
     locals {
         has_encryption = core::try(attrs.encrypted, false)
         kms_key_arn = local.has_encryption ? core::try(attrs.kms_key_id, "") : ""
-        kms_key_arns_provided = input.redshift-cluster-kms-enabled-kms-key-arns != ""
-        valid_kms_key_arn = local.kms_key_arns_provided ? (local.kms_key_arn != "" ? core::contains(core::split(",", input.redshift-cluster-kms-enabled-kms-key-arns), local.kms_key_arn) : true) : true
+        kms_key_arns_provided = core::length(input.redshift-cluster-kms-enabled-kms-key-arns) > 0
+        valid_kms_key_arn = local.kms_key_arns_provided ? (local.kms_key_arn != "" ? core::contains(input.redshift-cluster-kms-enabled-kms-key-arns, local.kms_key_arn) : true) : true
     }
 
     enforce {

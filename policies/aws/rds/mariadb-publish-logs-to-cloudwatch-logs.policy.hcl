@@ -17,8 +17,8 @@ input "mariadb-publish-logs-to-cloudwatch-logs-enforcement-level" {
 }
 
 input "log_mariadb_types" {
-    type = string
-    default = "audit,error"
+    type = list(string)
+    default = ["audit", "error"]
 }
 
 resource_policy "aws_db_instance" "mariadb_cloudwatch_logs" {
@@ -27,7 +27,7 @@ resource_policy "aws_db_instance" "mariadb_cloudwatch_logs" {
 
     locals {
         enabled_logs = core::try(attrs.enabled_cloudwatch_logs_exports, [])
-        input_log_types = core::split(",", input.log_mariadb_types)
+        input_log_types = input.log_mariadb_types
         input_logging_not_enabled = core::contains([
             for type in local.input_log_types : core::contains(local.enabled_logs, type)
         ], false)

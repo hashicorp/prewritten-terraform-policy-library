@@ -17,23 +17,23 @@ input "iam-password-policy-enforcement-level" {
 }
 
 input "RequireUppercaseCharacters" {
-    type = string
-    default = "true"
+    type = bool
+    default = true
 }
 
 input "RequireLowercaseCharacters" {
-    type = string
-    default = "true"
+    type = bool
+    default = true
 }
 
 input "RequireSymbols" {
-    type = string
-    default = "true"
+    type = bool
+    default = true
 }
 
 input "RequireNumbers" {
-    type = string
-    default = "true"
+    type = bool
+    default = true
 }
 
 input "MinimumPasswordLength" {
@@ -56,10 +56,10 @@ resource_policy "aws_iam_account_password_policy" "iam7_password_policy" {
     locals {
         account_name = "AWS account password policy"
 
-        required_uppercase = input.RequireUppercaseCharacters == "true"
-        required_lowercase = input.RequireLowercaseCharacters == "true"
-        required_symbols = input.RequireSymbols == "true"
-        required_numbers = input.RequireNumbers == "true"
+        required_uppercase = input.RequireUppercaseCharacters
+        required_lowercase = input.RequireLowercaseCharacters
+        required_symbols = input.RequireSymbols
+        required_numbers = input.RequireNumbers
 
         require_uppercase = core::try(attrs.require_uppercase_characters, false)
         require_lowercase = core::try(attrs.require_lowercase_characters, false)

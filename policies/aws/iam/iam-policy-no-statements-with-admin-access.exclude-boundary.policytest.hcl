@@ -5,10 +5,10 @@ policytest {
   
 }
 inputs {
-    excludePermissionBoundaryPolicy_admin = "true"
+    excludePermissionBoundaryPolicy_admin = true
   }
 # PASS - Permission boundary policy with admin wildcard is skipped when
-# excludePermissionBoundaryPolicy is set to "true".
+# excludePermissionBoundaryPolicy is set to true.
 resource "aws_iam_policy" "permissions_boundary_policy_admin_excluded" {
   attrs = {
     arn    = "arn:aws:iam::123456789012:policy/permissions-boundary-admin-excluded"
@@ -25,7 +25,7 @@ resource "aws_iam_role" "role_with_boundary_excluded" {
 }
 
 # FAIL - A non-permission-boundary admin policy still fails even when
-# excludePermissionBoundaryPolicy = "true" (only boundary policies are skipped).
+# excludePermissionBoundaryPolicy = true (only boundary policies are skipped).
 resource "aws_iam_policy" "managed_policy_admin_still_fails" {
   expect_failure = true
   attrs = {

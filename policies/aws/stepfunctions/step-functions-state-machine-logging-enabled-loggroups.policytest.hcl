@@ -7,7 +7,10 @@ policytest {
 }
 
 inputs {
-  cloudWatchLogGroupArns = "arn:aws:logs:us-east-1:123456789012:log-group:/aws/stepfunctions/approved-a:*,arn:aws:logs:us-east-1:123456789012:log-group:/aws/stepfunctions/approved-b:*"
+  cloudWatchLogGroupArns = [
+    "arn:aws:logs:us-east-1:123456789012:log-group:/aws/stepfunctions/approved-a:*",
+    "arn:aws:logs:us-east-1:123456789012:log-group:/aws/stepfunctions/approved-b:*",
+  ]
 }
 
 # Pass case: log_destination matches one of the allowed CloudWatch log group ARNs
@@ -20,6 +23,22 @@ resource "aws_sfn_state_machine" "pass_allowed_log_group" {
       {
         level = "ERROR"
         log_destination = "arn:aws:logs:us-east-1:123456789012:log-group:/aws/stepfunctions/approved-a:*"
+        include_execution_data = false
+      }
+    ]
+  }
+}
+
+# Pass case: log_destination matches the second allowed CloudWatch log group ARN
+resource "aws_sfn_state_machine" "pass_second_allowed_log_group" {
+  attrs = {
+    name = "example-state-machine-allowed-lg-b"
+    role_arn = "arn:aws:iam::123456789012:role/StepFunctionsRole"
+    definition = "{\"Comment\":\"A Hello World example\"}"
+    logging_configuration = [
+      {
+        level = "ERROR"
+        log_destination = "arn:aws:logs:us-east-1:123456789012:log-group:/aws/stepfunctions/approved-b:*"
         include_execution_data = false
       }
     ]

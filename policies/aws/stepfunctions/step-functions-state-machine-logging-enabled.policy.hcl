@@ -22,8 +22,8 @@ input "logLevel" {
 }
 
 input "cloudWatchLogGroupArns" {
-    type = string
-    default = ""
+    type = list(string)
+    default = []
 }
 
 resource_policy "aws_sfn_state_machine" "logging_enabled" {
@@ -66,9 +66,8 @@ resource_policy "aws_sfn_state_machine" "logging_enabled" {
         log_destination_base = core::length(local.log_destination_suffix_parts) > 0 ? local.log_destination_suffix_parts[0] : local.log_destination
 
         # Optional allowed CloudWatch log group ARNs (CSV)
-        has_log_group_arns_input = input.cloudWatchLogGroupArns != ""
-        allowed_log_group_arns_raw = local.has_log_group_arns_input ? core::split(",", input.cloudWatchLogGroupArns) : []
-        allowed_log_group_arns = [for a in local.allowed_log_group_arns_raw : core::trimspace(a)]
+        has_log_group_arns_input = core::length(input.cloudWatchLogGroupArns) > 0
+        allowed_log_group_arns = input.cloudWatchLogGroupArns
         allowed_log_group_arns_base = [for a in local.allowed_log_group_arns : (core::length(core::split(":*", a)) > 0 ? core::split(":*", a)[0] : a)]
         matches_allowed_log_group = !local.has_log_group_arns_input || core::contains(local.allowed_log_group_arns_base, local.log_destination_base)
     }
@@ -106,6 +105,6 @@ resource_policy "aws_sfn_state_machine" "logging_enabled" {
     # Enforce: when input.cloudWatchLogGroupArns is provided, log_destination must match one of them
     enforce {
         condition = local.matches_allowed_log_group
-        error_message = "Step Functions state machine logging_configuration.log_destination ('${local.log_destination}') does not match any of the allowed CloudWatch log group ARNs in input.cloudWatchLogGroupArns ('${input.cloudWatchLogGroupArns}')"
+        error_message = "Step Functions state machine logging_configuration.log_destination ('${local.log_destination}') does not match any of the allowed CloudWatch log group ARNs in input.cloudWatchLogGroupArns ('${core::join(",", input.cloudWatchLogGroupArns)}')"
     }
 }

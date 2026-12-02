@@ -5,7 +5,7 @@ policytest {
 }
 
 inputs {
-  cloudtrail-s3-dataevents-enabled-s3_bucket_names = "my-target-bucket"
+  cloudtrail-s3-dataevents-enabled-s3_bucket_names = ["my-target-bucket"]
 }
 
 # PASS: legacy target bucket matched

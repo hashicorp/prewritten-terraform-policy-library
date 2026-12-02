@@ -17,14 +17,12 @@ input "elb-logging-enabled-enforcement-level" {
 }
 
 input "s3_bucket_names" {
-    type = string
-    default = ""
+    type = list(string)
+    default = []
 }
 
 locals {
-    has_input = input.s3_bucket_names != ""
-    trimmed_input = local.has_input ? core::split(",", core::trimspace(input.s3_bucket_names)) : []
-    input_s3_buckets = [for bucket in local.trimmed_input: core::trimspace(bucket)]
+    input_s3_buckets = input.s3_bucket_names
 }
 
 # Check Classic Load Balancers (aws_elb)
