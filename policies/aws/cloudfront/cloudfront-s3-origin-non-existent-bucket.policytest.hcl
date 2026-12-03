@@ -30,7 +30,7 @@ resource "aws_cloudfront_distribution" "pass_existing_bucket" {
   }
 }
 
-# Test 2: Fail - CloudFront distribution with S3 origin (s3_origin_config) referencing non-existent bucket
+# Test 2: Fail - S3 origin bucket is neither in the plan nor found in AWS
 resource "aws_cloudfront_distribution" "fail_nonexistent_bucket_with_s3_config" {
   expect_failure = true
   attrs = {
@@ -49,7 +49,7 @@ resource "aws_cloudfront_distribution" "fail_nonexistent_bucket_with_s3_config" 
   }
 }
 
-# Test 3: Fail - CloudFront distribution with S3 origin (domain_name pattern) referencing non-existent bucket
+# Test 3: Fail - S3 origin domain for a bucket that does not exist
 resource "aws_cloudfront_distribution" "fail_nonexistent_bucket_domain_pattern" {
   expect_failure = true
   attrs = {
@@ -107,7 +107,7 @@ resource "aws_cloudfront_distribution" "pass_multiple_existing_buckets" {
   }
 }
 
-# Test 5: Fail - CloudFront distribution with multiple S3 origins where one bucket does not exist
+# Test 5: Fail - one of several S3 origins points to a missing bucket
 resource "aws_s3_bucket" "bucket_exists" {
   attrs = {
     bucket = "bucket-exists"
@@ -186,7 +186,7 @@ resource "aws_cloudfront_distribution" "pass_regional_s3_domain" {
   }
 }
 
-# Test 8: Fail - CloudFront distribution with regional S3 domain name that does not exist
+# Test 8: Fail - regional S3 domain for a bucket that does not exist
 resource "aws_cloudfront_distribution" "fail_regional_s3_domain_missing" {
   expect_failure = true
   attrs = {
@@ -205,17 +205,14 @@ resource "aws_cloudfront_distribution" "fail_regional_s3_domain_missing" {
   }
 }
 
-# Test 9: Fail - Mixed origins where one OAC-style S3 origin points to a non-existent bucket.
-# Previously this would silently PASS because the policy only checked origins with
-# s3_origin_config (OAI-style). OAC-style origins have no s3_origin_config block and were
-# never added to s3_origins, so the filter excluded the distribution entirely.
+# Test 9: Fail - OAC origins where one bucket is managed and the other does not exist
 resource "aws_s3_bucket" "mixed_existing_bucket" {
   attrs = {
     bucket = "mixed-existing-bucket"
   }
 }
 
-resource "aws_cloudfront_distribution" "multi_origin_mixed" {
+resource "aws_cloudfront_distribution" "fail_multi_origin_mixed" {
   expect_failure = true
   attrs = {
     origin = [
@@ -228,6 +225,33 @@ resource "aws_cloudfront_distribution" "multi_origin_mixed" {
         domain_name              = "mixed-nonexistent-bucket.s3.amazonaws.com"
         origin_id                = "S3-mixed-nonexistent"
         origin_access_control_id = "E0987654321XYZ"
+      }
+    ]
+    enabled = true
+  }
+}
+
+# Test 11: Pass - a non-S3 origin without custom_origin_config is out of scope
+resource "aws_cloudfront_distribution" "pass_non_s3_origin_without_custom_config" {
+  attrs = {
+    origin = [
+      {
+        domain_name = "media.example.com"
+        origin_id   = "external-media"
+      }
+    ]
+    enabled = true
+  }
+}
+
+# Test 12: Fail - S3 website origin for a bucket that does not exist
+resource "aws_cloudfront_distribution" "fail_missing_s3_website_origin" {
+  expect_failure = true
+  attrs = {
+    origin = [
+      {
+        domain_name = "missing-website-bucket.s3-website-us-east-1.amazonaws.com"
+        origin_id   = "external-s3-website"
       }
     ]
     enabled = true
@@ -259,6 +283,83 @@ resource "aws_cloudfront_distribution" "pass_multi_origin_mixed_all_exist" {
         domain_name              = "mixed-bucket-b.s3.amazonaws.com"
         origin_id                = "S3-mixed-b"
         origin_access_control_id = "E0987654321XYZ"
+      }
+    ]
+    enabled = true
+  }
+}
+
+# Buckets that exist in AWS but are not managed in this plan. The policy looks
+# them up with core::getdatasource("aws_s3_bucket", { bucket = <name> }).
+data "aws_s3_bucket" "external_bucket" {
+  attrs = {
+    bucket = "external-bucket"
+    arn    = "arn:aws:s3:::external-bucket"
+  }
+}
+
+data "aws_s3_bucket" "external_website_bucket" {
+  attrs = {
+    bucket = "external-website-bucket"
+    arn    = "arn:aws:s3:::external-website-bucket"
+  }
+}
+
+data "aws_s3_bucket" "external_dotted_bucket" {
+  attrs = {
+    bucket = "assets.example.com"
+    arn    = "arn:aws:s3:::assets.example.com"
+  }
+}
+
+# Test 13: Pass - bucket is not in the plan but exists in AWS
+resource "aws_cloudfront_distribution" "pass_unmanaged_existing_bucket" {
+  attrs = {
+    origin = [
+      {
+        domain_name              = "external-bucket.s3.us-west-2.amazonaws.com"
+        origin_id                = "S3-external"
+        origin_access_control_id = "E1234567890ABC"
+      }
+    ]
+    enabled = true
+  }
+}
+
+# Test 14: Pass - S3 website origin whose bucket exists in AWS
+resource "aws_cloudfront_distribution" "pass_unmanaged_existing_website_bucket" {
+  attrs = {
+    origin = [
+      {
+        domain_name = "external-website-bucket.s3-website-us-east-1.amazonaws.com"
+        origin_id   = "external-s3-website"
+      }
+    ]
+    enabled = true
+  }
+}
+
+# Test 15: Pass - bucket name containing dots that exists in AWS
+resource "aws_cloudfront_distribution" "pass_dotted_bucket_name" {
+  attrs = {
+    origin = [
+      {
+        domain_name = "assets.example.com.s3.amazonaws.com"
+        origin_id   = "S3-assets"
+      }
+    ]
+    enabled = true
+  }
+}
+
+# Test 16: Fail - bucket name containing dots that does not exist
+resource "aws_cloudfront_distribution" "fail_dotted_bucket_name_missing" {
+  expect_failure = true
+  attrs = {
+    origin = [
+      {
+        domain_name = "missing.example.com.s3.amazonaws.com"
+        origin_id   = "S3-missing-dotted"
       }
     ]
     enabled = true
