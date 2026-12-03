@@ -6,6 +6,13 @@ policytest {
     ]
 }
 
+# Current account returned by core::getdatasource("aws_caller_identity", {})
+data "aws_caller_identity" "current" {
+  attrs = {
+    account_id = "123456789012"
+  }
+}
+
 # Test 1: Pass - Service principal (not AWS account principal)
 resource "aws_s3_bucket_policy" "pass_service_principal" {
   attrs = {
@@ -92,6 +99,7 @@ EOT
 
 # Test 5: Fail - External account ARN with s3:DeleteBucketPolicy
 resource "aws_s3_bucket_policy" "fail_external_delete_policy" {
+  expect_failure = true
   attrs = {
     bucket = "my-vulnerable-bucket"
     policy = <<EOT
@@ -114,6 +122,7 @@ EOT
 
 # Test 6: Fail - External account with s3:PutBucketAcl
 resource "aws_s3_bucket_policy" "fail_external_put_acl" {
+  expect_failure = true
   attrs = {
     bucket = "my-bucket-acl"
     policy = <<EOT
@@ -139,6 +148,7 @@ EOT
 
 # Test 7: Fail - External account with s3:PutEncryptionConfiguration
 resource "aws_s3_bucket_policy" "fail_external_put_encryption" {
+  expect_failure = true
   attrs = {
     bucket = "my-encryption-bucket"
     policy = <<EOT
@@ -159,8 +169,9 @@ EOT
   }
 }
 
-# Test 8: Fail - Multiple blacklisted actions
+# Test 8: Fail - External account with multiple blacklisted actions
 resource "aws_s3_bucket_policy" "fail_multiple_blacklisted" {
+  expect_failure = true
   attrs = {
     bucket = "my-multi-violation-bucket"
     policy = <<EOT
@@ -188,7 +199,7 @@ EOT
   }
 }
 
-# Test 11: Pass - a named current-account principal is not cross-account
+# Test 11: Pass - Principal in the current account (123456789012) is not cross-account
 resource "aws_s3_bucket_policy" "pass_named_current_account_principal" {
   attrs = {
     bucket = "my-current-account-bucket"
@@ -248,6 +259,54 @@ resource "aws_s3_bucket_policy" "pass_deny_statement" {
       },
       "Action": "s3:DeleteBucketPolicy",
       "Resource": "arn:aws:s3:::my-deny-bucket"
+    }
+  ]
+}
+EOT
+  }
+}
+
+# Test 12: Pass - Bare account ID principal for the current account
+resource "aws_s3_bucket_policy" "pass_current_account_id_principal" {
+  attrs = {
+    bucket = "my-account-id-bucket"
+    policy = <<EOT
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "123456789012"
+      },
+      "Action": "s3:PutBucketAcl",
+      "Resource": "arn:aws:s3:::my-account-id-bucket"
+    }
+  ]
+}
+EOT
+  }
+}
+
+# Test 13: Fail - Current and external accounts in the same statement
+resource "aws_s3_bucket_policy" "fail_mixed_current_and_external" {
+  expect_failure = true
+  attrs = {
+    bucket = "my-mixed-bucket"
+    policy = <<EOT
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": [
+          "arn:aws:iam::123456789012:role/Writer",
+          "444455556666"
+        ]
+      },
+      "Action": "s3:PutBucketPolicy",
+      "Resource": "arn:aws:s3:::my-mixed-bucket"
     }
   ]
 }

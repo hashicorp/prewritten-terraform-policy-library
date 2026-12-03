@@ -21,6 +21,16 @@ input "blacklisted_action_pattern" {
   default = "s3:DeleteBucketPolicy,s3:PutBucketAcl,s3:PutBucketPolicy,s3:PutEncryptionConfiguration,s3:PutObjectAcl"
 }
 
+locals {
+  # Account that runs the plan, from the AWS provider. If the lookup fails this
+  # is "", and every named account principal is then treated as cross-account.
+  current_account_id = core::try(core::getdatasource("aws_caller_identity", {}).account_id, "")
+
+  # Matches an account ID principal ("123456789012") or an IAM ARN
+  # ("arn:aws:iam::123456789012:root"); the capture group is the account ID.
+  account_principal_pattern = "^(?:arn:aws[a-z-]*:iam::)?([0-9]{12})(?::|$)"
+}
+
 resource_policy "aws_s3_bucket_policy" "s3-bucket-blacklisted-actions-prohibited" {
   enforcement_level = input.s3-bucket-blacklisted-actions-prohibited-enforcement-level
   locals {
@@ -31,12 +41,13 @@ resource_policy "aws_s3_bucket_policy" "s3-bucket-blacklisted-actions-prohibited
     violating_statements = [
       for statement in core::try(local.policy_doc.Statement, []) : statement
       if core::try(statement.Effect, "") == "Allow" &&
-      # Principal must be a wildcard or cross-account ARN
-      (core::contains([
-        core::try(statement.Principal == "*", false),
-        core::try(statement.Principal.AWS == "*", false),
-        core::try(core::length(core::try(statement.Principal.AWS, [])) > 0 && core::contains(statement.Principal.AWS, "*"), false)
-      ], true)) &&
+      # Principal must be a wildcard or an account other than the current one
+      (core::try(statement.Principal == "*", false) ||
+       core::length([
+         for p in core::try(core::flatten([statement.Principal.AWS]), []) : p
+         if p == "*" ||
+           core::try(core::regexall(local.account_principal_pattern, p)[0][0] != local.current_account_id, false)
+       ]) > 0) &&
       # Action matching is case-insensitive (IAM actions are case-insensitive).
       # Normalise each action to lowercase before comparing against the blacklist.
       # Wildcard actions ("s3:*", "*") are also handled via exact match.

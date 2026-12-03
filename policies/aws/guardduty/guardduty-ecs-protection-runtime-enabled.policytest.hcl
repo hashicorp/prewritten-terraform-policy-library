@@ -146,3 +146,41 @@ resource "aws_guardduty_organization_configuration_feature" "fail_org_no_additio
     additional_configuration = []
   }
 }
+
+# A detector created in the same plan has an unknown id, and so does the
+# detector_id of any feature that references it. The detector condition is then
+# unknown, which tfpolicy reports as an "Unknown condition" warning instead of a
+# pass or fail. policytest cannot express unknown values, so that case is not
+# covered here.
+
+# Test 10: FAIL - Enabled feature belongs to a different detector
+resource "aws_guardduty_detector" "fail_feature_on_other_detector" {
+  expect_failure = true
+  attrs = {
+    id     = "detector-a"
+    enable = true
+  }
+}
+
+# Test 11: PASS - Feature that satisfies the control, attached to detector-b
+resource "aws_guardduty_detector_feature" "pass_feature_for_other_detector" {
+  attrs = {
+    detector_id = "detector-b"
+    name = "RUNTIME_MONITORING"
+    status = "ENABLED"
+    additional_configuration = [
+      {
+        name = "ECS_FARGATE_AGENT_MANAGEMENT"
+        status = "ENABLED"
+      }
+    ]
+  }
+}
+
+# Test 12: PASS - detector-b has its own enabled feature
+resource "aws_guardduty_detector" "pass_detector_b" {
+  attrs = {
+    id     = "detector-b"
+    enable = true
+  }
+}

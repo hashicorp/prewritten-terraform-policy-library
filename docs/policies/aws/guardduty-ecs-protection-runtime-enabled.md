@@ -19,6 +19,10 @@ This rule is covered by the [guardduty-ecs-protection-runtime-enabled](https://g
 ```bash
 trace:
       # guardduty-ecs-protection-runtime-enabled.policytest.hcl... running
+      # resource.aws_guardduty_detector.pass_matching_runtime_feature... running
+      # resource.aws_guardduty_detector.pass_matching_runtime_feature... pass
+      # resource.aws_guardduty_detector.fail_missing_runtime_feature... running
+      # resource.aws_guardduty_detector.fail_missing_runtime_feature... pass
       # resource.aws_guardduty_detector_feature.pass_runtime_monitoring_with_ecs_fargate_enabled... running
       # resource.aws_guardduty_detector_feature.pass_runtime_monitoring_with_ecs_fargate_enabled... pass
       # resource.aws_guardduty_detector_feature.fail_ecs_fargate_disabled... running
@@ -37,6 +41,12 @@ trace:
       # resource.aws_guardduty_organization_configuration_feature.fail_org_runtime_monitoring_disabled... pass
       # resource.aws_guardduty_organization_configuration_feature.fail_org_no_additional_configuration... running
       # resource.aws_guardduty_organization_configuration_feature.fail_org_no_additional_configuration... pass
+      # resource.aws_guardduty_detector.fail_feature_on_other_detector... running
+      # resource.aws_guardduty_detector.fail_feature_on_other_detector... pass
+      # resource.aws_guardduty_detector_feature.pass_feature_for_other_detector... running
+      # resource.aws_guardduty_detector_feature.pass_feature_for_other_detector... pass
+      # resource.aws_guardduty_detector.pass_detector_b... running
+      # resource.aws_guardduty_detector.pass_detector_b... pass
       # guardduty-ecs-protection-runtime-enabled.policytest.hcl... pass
 ```
 
