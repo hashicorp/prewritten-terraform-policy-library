@@ -16,12 +16,12 @@ This rule is covered by the [cognito-user-pool-password-policy-check](https://gi
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `minLength` | The minimum number of characters that a password must contain. | `number` | `8` | `{ min: 8, max: 99, integer: true }` |
-| `requireLowercase` | Require at least one lowercase character in a password. | `bool` | `true` | - |
-| `requireUppercase` | Require at least one uppercase character in a password. | `bool` | `true` | - |
-| `requireNumbers` | Require at least one number in a password. | `bool` | `true` | - |
-| `requireSymbols` | Require at least one symbol in a password. | `bool` | `true` | - |
-| `temporaryPasswordValidity` | The maximum number of days that a password can exist before it expires. | `number` | `7` | `{ min: 1, max: 365, integer: true }` |
+| `min_password_length` | The minimum number of characters that a password must contain. | `number` | `8` | `{ min: 8, max: 99, integer: true }` |
+| `require_lowercase` | Require at least one lowercase character in a password. | `bool` | `true` | - |
+| `require_uppercase` | Require at least one uppercase character in a password. | `bool` | `true` | - |
+| `require_numbers` | Require at least one number in a password. | `bool` | `true` | - |
+| `require_symbols` | Require at least one symbol in a password. | `bool` | `true` | - |
+| `temporary_password_validity` | The maximum number of days that a password can exist before it expires. | `number` | `7` | `{ min: 1, max: 365, integer: true }` |
 
 ## Policy Results
 

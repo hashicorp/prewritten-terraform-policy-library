@@ -16,7 +16,7 @@ This rule is covered by the [rds-db-instance-backup-enabled](https://github.com/
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `min_backup_retention` | Minimum backup retention period in days | `number` | `7` | `{ min: 7, max: 35, integer: true }` |
+| `instance_min_backup_retention_period` | Minimum backup retention period in days | `number` | `7` | `{ min: 7, max: 35, integer: true }` |
 
 ## Policy Results
 

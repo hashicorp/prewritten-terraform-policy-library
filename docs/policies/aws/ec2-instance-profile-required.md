@@ -16,7 +16,7 @@ This rule is covered by the [ec2-instance-profile-required](https://github.com/h
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `ec2-instance-profile-required-allowed_iam_instance_profiles` | List of IAM profile Amazon Resource Names (ARNs) that can be attached to Amazon EC2 instances. | `list(string)` | `[]` | - |
+| `allowed_iam_instance_profiles` | List of IAM profile Amazon Resource Names (ARNs) that can be attached to Amazon EC2 instances. | `list(string)` | `[]` | - |
 
 ## Policy Results
 

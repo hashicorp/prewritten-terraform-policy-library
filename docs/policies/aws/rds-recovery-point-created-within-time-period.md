@@ -28,9 +28,9 @@ This rule is covered by the [rds-recovery-point-created-within-time-period](http
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `rds-recovery-point-created-within-time-period-resource_id` | ID of Amazon RDS instance for the rule to check. | `string` | `""` | - |
-| `rds-recovery-point-created-within-time-period-recovery_point_age_value` | Numerical value for maximum allowed age. No more than 744 for hours, 31 for days. | `number` | `1` | `{ min: 1, max: 744, integer: true }` |
-| `rds-recovery-point-created-within-time-period-recovery_point_age_unit` | Unit of time for maximum allowed age. Accepted values: 'hours', 'days'. | `string` | `"days"` | `{ allowed_values: ["hours", "days"] }` |
+| `rds_resource_id` | ID of Amazon RDS instance for the rule to check. | `string` | `""` | - |
+| `rds_recovery_point_age_value` | Numerical value for maximum allowed age. No more than 744 for hours, 31 for days. | `number` | `1` | `{ min: 1, max: 744, integer: true }` |
+| `rds_recovery_point_age_unit` | Unit of time for maximum allowed age. Accepted values: 'hours', 'days'. | `string` | `"days"` | `{ allowed_values: ["hours", "days"] }` |
 
 ## Policy Results
 

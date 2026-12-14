@@ -16,7 +16,7 @@ This rule is covered by the [sagemaker-endpoint-configuration-kms-key-configured
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `sagemaker-endpoint-configuration-kms-key-configured-allowed_kms_arns` | List of specific AWS KMS key ARNs allowed for an Amazon SageMaker endpoint configuration. | `list(string)` | `[]` | - |
+| `kms_key_arns` | List of specific AWS KMS key ARNs allowed for an Amazon SageMaker endpoint configuration. | `list(string)` | `[]` | - |
 
 ## Policy Results
 

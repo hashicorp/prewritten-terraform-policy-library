@@ -16,7 +16,7 @@ This rule is covered by the [cloudwatch-log-group-kms-encryption](https://github
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `cloudwatch-log-group-kms-encryption-kms_key_id` | Amazon Resource Name (ARN) of the ID for the KMS key that is used to encrypt the log group. | `string` | `""` | - |
+| `kms_key_id` | Amazon Resource Name (ARN) of the ID for the KMS key that is used to encrypt the log group. | `string` | `""` | - |
 
 ## Policy Results
 

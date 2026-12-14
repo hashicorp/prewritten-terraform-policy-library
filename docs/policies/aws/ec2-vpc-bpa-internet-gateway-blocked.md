@@ -16,7 +16,7 @@ This rule is covered by the [ec2-vpc-bpa-internet-gateway-blocked](https://githu
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `vpcBpaInternetGatewayBlockMode` | String value of the VPC BPA options mode. | `string` | `""` | `{ allowed_values: ["", "block-bidirectional", "block-ingress"] }` |
+| `vpc_bpa_internet_gateway_block_mode` | String value of the VPC BPA options mode. | `string` | `""` | `{ allowed_values: ["", "block-bidirectional", "block-ingress"] }` |
 
 ## Policy Results
 

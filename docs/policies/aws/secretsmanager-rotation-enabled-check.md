@@ -18,7 +18,7 @@ This rule is covered by the [secretsmanager-rotation-enabled-check](https://gith
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `maximumAllowedRotationFrequency` | Maximum number of days allowed for secret rotation frequency | `number` | `0` | `{ min: 1, max: 365, integer: true }` |
+| `max_allowed_rotation_frequency` | Maximum number of days allowed for secret rotation frequency | `number` | `0` | `{ min: 1, max: 365, integer: true }` |
 
 ## Policy Results
 

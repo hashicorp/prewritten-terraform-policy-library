@@ -16,7 +16,7 @@ This rule is covered by the [elastic-beanstalk-logs-to-cloudwatch](https://githu
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `RetentionInDays` | Number of days to keep log events before expiration | `string` | `""` | `{ allowed_values: ["", "1", "3", "5", "7", "14", "30", "60", "90", "120", "150", "180", "365", "400", "545", "731", "1827", "3653"] }` |
+| `retention_in_days` | Number of days to keep log events before expiration | `string` | `""` | `{ allowed_values: ["", "1", "3", "5", "7", "14", "30", "60", "90", "120", "150", "180", "365", "400", "545", "731", "1827", "3653"] }` |
 
 ## Policy Results
 

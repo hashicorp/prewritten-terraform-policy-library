@@ -16,7 +16,7 @@ This rule is covered by the [kinesis-stream-backup-retention-check](https://gith
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `minimumBackupRetentionPeriod` | Minimum number of hours that the data should be retained. | `number` | `168` | `{ min: 24, max: 8760, integer: true }` |
+| `min_backup_retention_period` | Minimum number of hours that the data should be retained. | `number` | `168` | `{ min: 24, max: 8760, integer: true }` |
 
 ## Policy Results
 

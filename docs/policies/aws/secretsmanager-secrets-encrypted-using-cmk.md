@@ -16,7 +16,7 @@ This rule is covered by the [secretsmanager-secrets-encrypted-using-cmk](https:/
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `secretsmanager-secrets-encrypted-using-cmk-allowed_kms_key_arns` | List of KMS key Amazon Resource Names (ARNs) to check if the keys are used in the encryption. | `list(string)` | `[]` | - |
+| `kms_key_arns` | List of KMS key Amazon Resource Names (ARNs) to check if the keys are used in the encryption. | `list(string)` | `[]` | - |
 
 ## Policy Results
 

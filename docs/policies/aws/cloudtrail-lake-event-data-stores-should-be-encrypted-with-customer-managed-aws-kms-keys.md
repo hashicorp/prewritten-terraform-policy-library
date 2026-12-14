@@ -16,7 +16,7 @@ This rule is covered by the [cloudtrail-lake-event-data-stores-should-be-encrypt
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `cloudtrailLakeKmsKeyArns` | A list of Amazon Resource Names (ARNs) of AWS KMS keys to include in the evaluation. The control generates a FAILED finding if an event data store isn't encrypted with a KMS key in the list. | `list(string)` | `[]` | `{ max_items: 3 }` |
+| `kms_key_arns` | A list of Amazon Resource Names (ARNs) of AWS KMS keys to include in the evaluation. The control generates a FAILED finding if an event data store isn't encrypted with a KMS key in the list. | `list(string)` | `[]` | `{ max_items: 3 }` |
 
 ## Policy Results
 

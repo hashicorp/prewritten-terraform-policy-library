@@ -6,7 +6,7 @@
 
 ## Description
 
-This control checks whether the account password policy for IAM users uses strong configurations. The control fails if the password policy doesn't use strong configurations. Unless you provide custom parameter values, Security Hub CSPM uses the default values mentioned in the preceding table. The `PasswordReusePrevention` and `MaxPasswordAge` parameters have no default value, so if you exclude these parameters, Security Hub CSPM ignores number of password rotations and password age when evaluating this control.
+This control checks whether the account password policy for IAM users uses strong configurations. The control fails if the password policy doesn't use strong configurations. Unless you provide custom parameter values, Security Hub CSPM uses the default values mentioned in the preceding table. The `password_reuse_prevention` and `max_password_age` parameters have no default value, so if you exclude these parameters, Security Hub CSPM ignores number of password rotations and password age when evaluating this control.
 
 This rule is covered by the [iam-password-policy](https://github.com/hashicorp/prewritten-terraform-policy-library/blob/main/policies/aws/iam/iam-password-policy.policy.hcl) policy.
 
@@ -14,13 +14,13 @@ This rule is covered by the [iam-password-policy](https://github.com/hashicorp/p
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `RequireUppercaseCharacters` | Require at least one uppercase character in password | `bool` | `true` | - |
-| `RequireLowercaseCharacters` | Require at least one lowercase character in password | `bool` | `true` | - |
-| `RequireSymbols` | Require at least one symbol in password | `bool` | `true` | - |
-| `RequireNumbers` | Require at least one number in password | `bool` | `true` | - |
-| `MinimumPasswordLength` | Minimum number of characters in the password | `number` | `8` | `{ min: 8, max: 128, integer: true }` |
-| `PasswordReusePrevention` | Number of password rotations before an old password can be reused | `number` | `0` | `{ min: 12, max: 24, integer: true }` |
-| `MaxPasswordAge` | Number of days before password expiration | `number` | `0` | `{ min: 1, max: 90, integer: true }` |
+| `require_uppercase` | Require at least one uppercase character in password | `bool` | `true` | - |
+| `require_lowercase` | Require at least one lowercase character in password | `bool` | `true` | - |
+| `require_symbols` | Require at least one symbol in password | `bool` | `true` | - |
+| `require_numbers` | Require at least one number in password | `bool` | `true` | - |
+| `min_password_length` | Minimum number of characters in the password | `number` | `8` | `{ min: 8, max: 128, integer: true }` |
+| `password_reuse_prevention` | Number of password rotations before an old password can be reused | `number` | `0` | `{ min: 12, max: 24, integer: true }` |
+| `max_password_age` | Number of days before password expiration | `number` | `0` | `{ min: 1, max: 90, integer: true }` |
 
 ## Policy Results
 

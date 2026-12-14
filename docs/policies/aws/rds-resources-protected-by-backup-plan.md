@@ -16,7 +16,7 @@ This rule is covered by the [rds-resources-protected-by-backup-plan](https://git
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `rdsBackupVaultLockCheck` | The control produces a PASSED finding if the parameter is set to true and the resource uses AWS Backup Vault Lock. | `bool` | `false` | - |
+| `backup_vault_lock_check` | The control produces a PASSED finding if the parameter is set to true and the resource uses AWS Backup Vault Lock. | `bool` | `false` | - |
 
 ## Policy Results
 

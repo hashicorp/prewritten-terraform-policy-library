@@ -12,7 +12,7 @@ The policy evaluates `aws_dynamodb_table` resources.
 
 The underlying requirement checks that a recovery point was actually created within the time period. Recovery points are runtime state and are not visible in a Terraform plan, so this policy checks the configuration that produces them: the table passes when an `aws_backup_selection` selects the table (by ARN, name, wildcard or `selection_tag`) for a backup plan with a compliant schedule.
 
-- **Schedule:** a backup plan counts only if one of its rules runs at least every `dynamo-db-recovery-point-created-recovery_point_age_value` `dynamo-db-recovery-point-created-recovery_point_age_unit` (default 1 day). `rate()` and `cron()` schedules are supported.
+- **Schedule:** a backup plan counts only if one of its rules runs at least every `recovery_point_age_value` `recovery_point_age_unit` (default 1 day). `rate()` and `cron()` schedules are supported.
 - **Same plan only:** the `aws_backup_selection` and `aws_backup_plan` must be in the same plan. When the backup plan is created in the same plan, `aws_backup_selection.plan_id` is unknown until apply, so the result is unknown rather than pass.
 - **Null-safe:** selections without `resources`, `not_resources`, `selection_tag` or `condition` are handled.
 - **Inputs and globals are prefixed** with the policy name so this policy can share a policy set with the other recovery-point policies.
@@ -25,9 +25,9 @@ This rule is covered by the [dynamo-db-recovery-point-created](https://github.co
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `dynamo-db-recovery-point-created-resource_id` | Name of DynamoDB Table for the rule to check. | `string` | `""` | - |
-| `dynamo-db-recovery-point-created-recovery_point_age_value` | Numerical value for maximum allowed age. No more than 744 for hours, 31 for days. | `number` | `1` | `{ min: 1, max: 744, integer: true }` |
-| `dynamo-db-recovery-point-created-recovery_point_age_unit` | Unit of time for maximum allowed age. Accepted values: 'hours', 'days'. | `string` | `"days"` | `{ allowed_values: ["hours", "days"] }` |
+| `resource_id` | Name of DynamoDB Table for the rule to check. | `string` | `""` | - |
+| `recovery_point_age_value` | Numerical value for maximum allowed age. No more than 744 for hours, 31 for days. | `number` | `1` | `{ min: 1, max: 744, integer: true }` |
+| `recovery_point_age_unit` | Unit of time for maximum allowed age. Accepted values: 'hours', 'days'. | `string` | `"days"` | `{ allowed_values: ["hours", "days"] }` |
 
 ## Policy Results
 

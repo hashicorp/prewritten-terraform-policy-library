@@ -16,7 +16,7 @@ This rule is covered by the [redshift-cluster-kms-enabled](https://github.com/ha
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `redshift-cluster-kms-enabled-kms-key-arns` | List of AWS KMS key Amazon Resource Names (ARNs) used in Amazon Redshift clusters for encryption. | `list(string)` | `[]` | - |
+| `cluster_kms_key_arns` | List of AWS KMS key Amazon Resource Names (ARNs) used in Amazon Redshift clusters for encryption. | `list(string)` | `[]` | - |
 
 ## Policy Results
 

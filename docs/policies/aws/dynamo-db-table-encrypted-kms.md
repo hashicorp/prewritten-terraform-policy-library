@@ -16,7 +16,7 @@ This rule is covered by the [dynamo-db-table-encrypted-kms](https://github.com/h
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `dynamo-db-table-encrypted-kms-kms_key_arns` | List of AWS KMS key ARNs allowed for encrypting Amazon DynamoDB Tables | `list(string)` | `[]` | - |
+| `kms_key_arns` | List of AWS KMS key ARNs allowed for encrypting Amazon DynamoDB Tables | `list(string)` | `[]` | - |
 
 ## Policy Results
 

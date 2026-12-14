@@ -16,7 +16,7 @@ This rule is covered by the [acm-certificate-expiration-check](https://github.co
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `daysToExpiration` | Number of days within which the ACM certificate must be renewed | `number` | `14` | `{ min: 14, max: 365, integer: true }` |
+| `days_to_expiration` | Number of days within which the ACM certificate must be renewed | `number` | `14` | `{ min: 14, max: 365, integer: true }` |
 
 ## Policy Results
 

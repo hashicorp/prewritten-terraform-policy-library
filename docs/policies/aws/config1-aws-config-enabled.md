@@ -6,7 +6,7 @@
 
 ## Description
 
-This control checks whether AWS Config is enabled in your account in the current AWS Region, records all resources that correspond to controls enabled in the current Region, and uses the service-linked AWS Config role. The service-linked role name is `AWSServiceRoleForConfig`. If you do not use the service-linked role and do not set `includeConfigServiceLinkedRoleCheck` to `false`, the control fails because other roles might not have the permissions that AWS Config needs to accurately record resources.
+This control checks whether AWS Config is enabled in your account in the current AWS Region, records all resources that correspond to controls enabled in the current Region, and uses the service-linked AWS Config role. The service-linked role name is `AWSServiceRoleForConfig`. If you do not use the service-linked role and do not set `include_config_service_linked_role_check` to `false`, the control fails because other roles might not have the permissions that AWS Config needs to accurately record resources.
 
 The control also verifies that the configuration recorder is enabled, records supported resources appropriately, and is backed by a delivery channel so AWS Config can continuously capture and deliver configuration state.
 
@@ -18,7 +18,7 @@ This rule is covered by the [config1-aws-config-enabled](https://github.com/hash
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `includeConfigServiceLinkedRoleCheck` | The control doesn’t evaluate whether AWS Config uses the service-linked role if the parameter is set to false. | `bool` | `true` | - |
+| `include_config_service_linked_role_check` | The control doesn’t evaluate whether AWS Config uses the service-linked role if the parameter is set to false. | `bool` | `true` | - |
 
 ## Policy Results
 

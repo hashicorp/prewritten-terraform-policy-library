@@ -16,9 +16,9 @@ This rule is covered by the [s3-lifecycle-policy-check](https://github.com/hashi
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `targetTransitionDays` | Number of days after object creation when objects are transitioned to a specified storage class | `number` | `0` | `{ min: 1, max: 36500, integer: true }` |
-| `targetExpirationDays` | Number of days after object creation when objects are deleted | `number` | `0` | `{ min: 1, max: 36500, integer: true }` |
-| `targetTransitionStorageClass` | S3 storage class that a lifecycle transition rule must move objects to. Leave empty to not check the storage class. | `string` | `""` | `{ allowed_values: ["", "STANDARD_IA", "INTELLIGENT_TIERING", "ONEZONE_IA", "GLACIER", "GLACIER_IR", "DEEP_ARCHIVE"] }` |
+| `target_transition_days` | Number of days after object creation when objects are transitioned to a specified storage class | `number` | `0` | `{ min: 1, max: 36500, integer: true }` |
+| `target_expiration_days` | Number of days after object creation when objects are deleted | `number` | `0` | `{ min: 1, max: 36500, integer: true }` |
+| `target_transition_storage_class` | S3 storage class that a lifecycle transition rule must move objects to. Leave empty to not check the storage class. | `string` | `""` | `{ allowed_values: ["", "STANDARD_IA", "INTELLIGENT_TIERING", "ONEZONE_IA", "GLACIER", "GLACIER_IR", "DEEP_ARCHIVE"] }` |
 
 ## Policy Results
 

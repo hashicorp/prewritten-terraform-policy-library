@@ -20,7 +20,7 @@ This rule is covered by the [secretsmanager-secret-periodic-rotation](https://gi
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `maxDaysSinceRotation` | Maximum number of days that a secret can remain unchanged | `number` | `90` | `{ min: 1, max: 180, integer: true }` |
+| `max_days_since_rotation` | Maximum number of days that a secret can remain unchanged | `number` | `90` | `{ min: 1, max: 180, integer: true }` |
 
 ## Policy Results
 

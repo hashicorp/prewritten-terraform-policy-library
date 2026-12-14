@@ -16,8 +16,8 @@ This rule is covered by the [s3-bucket-logging-enabled](https://github.com/hashi
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `targetBucket` | Target S3 bucket for storing server access logs. | `string` | `""` | - |
-| `loggingTargetPrefix` | Prefix of the S3 bucket for storing server access logs. | `string` | `""` | - |
+| `target_bucket` | Target S3 bucket for storing server access logs. | `string` | `""` | - |
+| `logging_target_prefix` | Prefix of the S3 bucket for storing server access logs. | `string` | `""` | - |
 
 ## Policy Results
 

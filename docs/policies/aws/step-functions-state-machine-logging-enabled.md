@@ -16,8 +16,8 @@ This rule is covered by the [step-functions-state-machine-logging-enabled](https
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `logLevel` | Minimum logging level a state machine must use, from most to least verbose: ALL, ERROR, FATAL. Leave empty to accept any enabled level. | `string` | `""` | `{ allowed_values: ["", "ALL", "ERROR", "FATAL"] }` |
-| `cloudWatchLogGroupArns` | List of Amazon Resource Names (ARNs) for Amazon CloudWatch Logs log groups. The rule checks if the specified log groups are configured for your state machine logs. | `list(string)` | `[]` | - |
+| `log_level` | Minimum logging level a state machine must use, from most to least verbose: ALL, ERROR, FATAL. Leave empty to accept any enabled level. | `string` | `""` | `{ allowed_values: ["", "ALL", "ERROR", "FATAL"] }` |
+| `cloudwatch_log_group_arns` | List of Amazon Resource Names (ARNs) for Amazon CloudWatch Logs log groups. The rule checks if the specified log groups are configured for your state machine logs. | `list(string)` | `[]` | - |
 
 ## Policy Results
 

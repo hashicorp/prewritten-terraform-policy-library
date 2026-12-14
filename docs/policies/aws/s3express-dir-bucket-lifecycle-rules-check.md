@@ -16,7 +16,7 @@ This rule is covered by the [s3express-dir-bucket-lifecycle-rules-check](https:/
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `expressTargetExpirationDays` | The number of days, after object creation, when objects should expire. | `number` | `0` | `{ min: 1, max: 2147483647, integer: true }` |
+| `express_target_expiration_days` | The number of days, after object creation, when objects should expire. | `number` | `0` | `{ min: 1, max: 2147483647, integer: true }` |
 
 ## Policy Results
 

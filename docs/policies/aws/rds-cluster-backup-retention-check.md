@@ -16,7 +16,7 @@ This rule is covered by the [rds-cluster-backup-retention-check](https://github.
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `rds_cluster_min_backup_retention_period` | The minimum backup retention period in days for the control to check | `number` | `7` | `{ min: 7, max: 35, integer: true }` |
+| `cluster_min_backup_retention_period` | The minimum backup retention period in days for the control to check | `number` | `7` | `{ min: 7, max: 35, integer: true }` |
 
 ## Policy Results
 

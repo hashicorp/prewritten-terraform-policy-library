@@ -16,7 +16,7 @@ This rule is covered by the [ec2-belong-to-vpc](https://github.com/hashicorp/pre
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `ec2-belong-to-vpc-vpc_id` | VPC ID that contains these EC2 instances. | `string` | `""` | - |
+| `vpc_id` | VPC ID that contains these EC2 instances. | `string` | `""` | - |
 
 ## Policy Results
 

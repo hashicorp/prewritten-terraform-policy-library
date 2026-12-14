@@ -16,7 +16,7 @@ This rule is covered by the [lambda-vpc-multi-az-check](https://github.com/hashi
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `availabilityZones` | Minimum number of Availability Zones | `number` | `2` | `{ allowed_values: [2, 3, 4, 5, 6] }` |
+| `min_availability_zones` | Minimum number of Availability Zones | `number` | `2` | `{ allowed_values: [2, 3, 4, 5, 6] }` |
 
 ## Policy Results
 
