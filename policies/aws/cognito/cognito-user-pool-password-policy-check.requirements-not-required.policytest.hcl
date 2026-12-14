@@ -5,10 +5,10 @@ policytest {
 }
 
 inputs {
-  requireLowercase = false
-  requireUppercase = false
-  requireNumbers   = false
-  requireSymbols   = false
+  require_lowercase = false
+  require_uppercase = false
+  require_numbers   = false
+  require_symbols   = false
 }
 
 # Pass case: with every require input set to false, a pool that requires all character types still passes
