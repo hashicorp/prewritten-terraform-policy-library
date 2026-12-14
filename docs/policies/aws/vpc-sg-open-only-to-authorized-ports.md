@@ -8,13 +8,20 @@
 
 This control checks whether an Amazon EC2 security group permits unrestricted incoming traffic from unauthorized ports. The control status is determined as follows:
 
-If you use the default value for `authorizedTcpPorts`, the control fails if the security group permits unrestricted incoming traffic from any port other than ports `80` and `443`.
+If you use the default value for `authorized_tcp_ports`, the control fails if the security group permits unrestricted incoming traffic from any port other than ports `80` and `443`.
 
-If you provide custom values for `authorizedTcpPorts` or `authorizedUdpPorts`, the control fails if the security group permits unrestricted incoming traffic from any unlisted port.
+If you provide custom values for `authorized_tcp_ports` or `authorized_udp_ports`, the control fails if the security group permits unrestricted incoming traffic from any unlisted port.
 
 Security groups provide stateful filtering of ingress and egress network traffic to AWS. Security group rules should follow the principal of least privileged access. Unrestricted access (IP address with a `/0` suffix) increases the opportunity for malicious activity such as hacking, denial-of-service attacks, and loss of data. Unless a port is specifically allowed, the port should deny unrestricted access.
 
 This rule is covered by the [vpc-sg-open-only-to-authorized-ports](https://github.com/hashicorp/prewritten-terraform-policy-library/blob/main/policies/aws/ec2/vpc-sg-open-only-to-authorized-ports.policy.hcl) policy.
+
+## Parameters
+
+| Parameter | Description | Type | Default | Constraints |
+| --- | --- | --- | --- | --- |
+| `authorized_tcp_ports` | TCP ports on which a security group may allow unrestricted incoming traffic (1 to 32 ports, each 1 to 65535). | `list(number)` | `[80, 443]` | `{ integer: true, min: 1, max: 65535, max_items: 32 }` |
+| `authorized_udp_ports` | UDP ports on which a security group may allow unrestricted incoming traffic (up to 32 ports, each 1 to 65535). Leave empty to authorize none. | `list(number)` | `[]` | `{ integer: true, min: 1, max: 65535, max_items: 32 }` |
 
 ## Policy Results
 

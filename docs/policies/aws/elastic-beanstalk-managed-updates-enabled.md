@@ -12,6 +12,12 @@ Enabling managed platform updates ensures that the latest available platform fix
 
 This rule is covered by the [elastic-beanstalk-managed-updates-enabled](https://github.com/hashicorp/prewritten-terraform-policy-library/blob/main/policies/aws/elasticbeanstalk/elastic-beanstalk-managed-updates-enabled.policy.hcl) policy.
 
+## Parameters
+
+| Parameter | Description | Type | Default | Constraints |
+| --- | --- | --- | --- | --- |
+| `update_level` | Update level that Elastic Beanstalk managed platform updates must be set to (minor or patch). Leave empty to accept either. | `string` | `""` | `{ allowed_values: ["", "minor", "patch"] }` |
+
 ## Policy Results
 
 ```bash

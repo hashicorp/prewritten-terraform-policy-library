@@ -12,13 +12,21 @@ The policy evaluates `aws_efs_file_system` resources.
 
 The underlying requirement checks that a recovery point was actually created within the time period. Recovery points are runtime state and are not visible in a Terraform plan, so this policy checks the configuration that produces them: the file system passes when an `aws_backup_selection` selects it (by ARN, ID, wildcard, `selection_tag` or `condition`, honoring `not_resources`) for a backup plan with a compliant schedule.
 
-- **Schedule:** a backup plan counts only if one of its rules runs at least every `efs-recovery-point-compliance-recovery_point_age_value` `efs-recovery-point-compliance-recovery_point_age_unit` (default 1 day). `rate()` and `cron()` schedules are supported.
+- **Schedule:** a backup plan counts only if one of its rules runs at least every `recovery_point_age_value` `recovery_point_age_unit` (default 1 day). `rate()` and `cron()` schedules are supported.
 - **Same plan only:** the `aws_backup_selection` and `aws_backup_plan` must be in the same plan. When the backup plan is created in the same plan, `aws_backup_selection.plan_id` is unknown until apply, so the result is unknown rather than pass.
 - **Null-safe:** selections without `resources`, `not_resources`, `selection_tag` or `condition` are handled.
 - **Inputs and globals are prefixed** with the policy name so this policy can share a policy set with the other recovery-point policies.
 - **Overlap:** `efs-in-backup-plan` and `efs-automatic-backups-enabled` check backup coverage without the schedule.
 
 This rule is covered by the [efs-recovery-point-compliance](https://github.com/hashicorp/prewritten-terraform-policy-library/blob/main/policies/aws/efs/efs-recovery-point-compliance.policy.hcl) policy.
+
+## Parameters
+
+| Parameter | Description | Type | Default | Constraints |
+| --- | --- | --- | --- | --- |
+| `resource_id` | ID of EFS File System for the rule to check. | `string` | `""` | - |
+| `recovery_point_age_value` | Numerical value for maximum allowed age. No more than 744 for hours, 31 for days. | `number` | `1` | `{ min: 1, max: 744, integer: true }` |
+| `recovery_point_age_unit` | Unit of time for maximum allowed age. Accepted values: 'hours', 'days'. | `string` | `"days"` | `{ allowed_values: ["hours", "days"] }` |
 
 ## Policy Results
 
