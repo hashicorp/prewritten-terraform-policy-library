@@ -16,7 +16,7 @@ This rule is covered by the [s3-bucket-should-have-object-lock-enabled](https://
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `mode` | S3 Object Lock retention mode | `list(string)` | `[]` | `{ allowed_values: ["GOVERNANCE", "COMPLIANCE"], unique: true }` |
+| `mode` | Object Lock retention modes a bucket's default retention is allowed to use (GOVERNANCE or COMPLIANCE). Leave empty to accept any mode. | `list(string)` | `[]` | `{ allowed_values: ["GOVERNANCE", "COMPLIANCE"], unique: true }` |
 
 ## Policy Results
 

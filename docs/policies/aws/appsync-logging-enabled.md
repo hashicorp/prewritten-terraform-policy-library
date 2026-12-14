@@ -26,7 +26,7 @@ This rule is covered by the [appsync-logging-enabled](https://github.com/hashico
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `fieldLoggingLevel` | Field logging level | `string` | `""` | `{ allowed_values: ["", "ERROR", "ALL"] }` |
+| `fieldLoggingLevel` | Minimum field-level logging level an AppSync API must be configured with (ERROR or ALL). Leave empty to require at least ERROR. | `string` | `""` | `{ allowed_values: ["", "ERROR", "ALL"] }` |
 
 ## Policy Results
 

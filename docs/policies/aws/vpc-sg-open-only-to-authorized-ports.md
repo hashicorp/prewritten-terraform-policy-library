@@ -20,8 +20,8 @@ This rule is covered by the [vpc-sg-open-only-to-authorized-ports](https://githu
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `authorizedTcpPorts` | List of authorized TCP ports | `list(number)` | `[80, 443]` | `{ integer: true, min: 1, max: 65535, max_items: 32 }` |
-| `authorizedUdpPorts` | List of authorized UDP ports | `list(number)` | `[]` | `{ integer: true, min: 1, max: 65535, max_items: 32 }` |
+| `authorizedTcpPorts` | TCP ports on which a security group may allow unrestricted incoming traffic (1 to 32 ports, each 1 to 65535). | `list(number)` | `[80, 443]` | `{ integer: true, min: 1, max: 65535, max_items: 32 }` |
+| `authorizedUdpPorts` | UDP ports on which a security group may allow unrestricted incoming traffic (up to 32 ports, each 1 to 65535). Leave empty to authorize none. | `list(number)` | `[]` | `{ integer: true, min: 1, max: 65535, max_items: 32 }` |
 
 ## Policy Results
 

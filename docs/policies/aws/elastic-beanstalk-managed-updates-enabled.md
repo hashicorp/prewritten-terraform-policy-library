@@ -16,7 +16,7 @@ This rule is covered by the [elastic-beanstalk-managed-updates-enabled](https://
 
 | Parameter | Description | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
-| `UpdateLevel` | Version update level | `string` | `""` | `{ allowed_values: ["", "minor", "patch"] }` |
+| `UpdateLevel` | Update level that Elastic Beanstalk managed platform updates must be set to (minor or patch). Leave empty to accept either. | `string` | `""` | `{ allowed_values: ["", "minor", "patch"] }` |
 
 ## Policy Results
 
