@@ -6,7 +6,7 @@
 
 ## Description
 
-Paramters : stateless_default_actions: aws:drop,aws:forward_to_sfe (not customizable)
+Paramters : statelessDefaultActions: aws:drop,aws:forward_to_sfe (not customizable)
 
 This control checks whether the default stateless action for full packets for a Network Firewall policy is drop or forward. The control passes if Drop or Forward is selected, and fails if Pass is selected.
 

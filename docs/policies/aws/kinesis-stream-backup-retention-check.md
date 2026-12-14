@@ -10,7 +10,7 @@ Parameters:
 
 | Parameter | Description | Type | Allowed custom values | Security Hub CSPM default value |
 | --------- | ----------- | ---- | --------------------- | -------------------------------- |
-| min_backup_retention_period | Minimum number of hours that the data should be retained. | String | 24 to 8760 | 168 |
+| minimumBackupRetentionPeriod | Minimum number of hours that the data should be retained. | String | 24 to 8760 | 168 |
 
 This control checks whether an Amazon Kinesis data stream has a data retention period greater than or equal to the specified time frame. The control fails if the data retention period is less than the specified time frame. Unless you provide a custom parameter value for the data retention period, Security Hub CSPM uses a default value of 168 hours.
 

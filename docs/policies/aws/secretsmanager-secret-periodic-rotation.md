@@ -10,7 +10,7 @@ Parameters:
 
 | Parameter | Description | Type | Allowed custom values | Security Hub CSPM default value |
 | --------- | ----------- | ---- | --------------------- | -------------------------------- |
-| max_days_since_rotation | Maximum number of days that a secret can remain unchanged | Integer | 1 to 180 | 90 |
+| maxDaysSinceRotation | Maximum number of days that a secret can remain unchanged | Integer | 1 to 180 | 90 |
 
 This control checks whether an AWS Secrets Manager secret is rotated at least once within the specified time frame. The control fails if a secret isn't rotated at least this frequently. Unless you provide a custom parameter value for the rotation period, Security Hub CSPM uses a default value of 90 days.
 
