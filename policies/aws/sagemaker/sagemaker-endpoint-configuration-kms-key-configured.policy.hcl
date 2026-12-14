@@ -16,7 +16,7 @@ input "sagemaker-endpoint-configuration-kms-key-configured-enforcement-level" {
   default = "advisory"
 }
 
-input "sagemaker-endpoint-configuration-kms-key-configured-allowed_kms_arns" {
+input "kms_key_arns" {
   type    = list(string)
   default = []
 }
@@ -28,7 +28,7 @@ resource_policy "aws_sagemaker_endpoint_configuration" "kms_key_configured" {
     kms_key_arn          = local.kms_key_arn_missing ? "" : local.kms_key_arn_raw
     kms_key_arn_empty    = local.kms_key_arn == ""
     kms_key_arn_set      = !local.kms_key_arn_empty
-    allowed_arns         = input.sagemaker-endpoint-configuration-kms-key-configured-allowed_kms_arns
+    allowed_arns         = input.kms_key_arns
     has_allowlist        = core::length(local.allowed_arns) > 0
     kms_key_in_allowlist = local.has_allowlist ? core::contains(local.allowed_arns, local.kms_key_arn) : true
     is_compliant         = local.kms_key_arn_set ? local.kms_key_in_allowlist : false

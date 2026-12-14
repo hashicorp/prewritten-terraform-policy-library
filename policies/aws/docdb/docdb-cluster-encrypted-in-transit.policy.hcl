@@ -16,7 +16,7 @@ input "docdb-cluster-encrypted-in-transit-enforcement-level" {
   default = "advisory"
 }
 
-input "excludeTlsParameters" {
+input "exclude_tls_parameters" {
   type = list(string)
   default = ["disabled", "enabled"]
 }
@@ -48,15 +48,15 @@ resource_policy "aws_docdb_cluster" "tls_encryption_required" {
     ] : []
 
     tls_value = core::length(local.tls_parameters) > 0 ? core::try(local.tls_parameters[0].value, "") : ""
-    excluded_tls_values = input.excludeTlsParameters
-    input_matches_supported_value = input.excludeTlsParameters == local.expected_excluded_tls_parameters
+    excluded_tls_values = input.exclude_tls_parameters
+    input_matches_supported_value = input.exclude_tls_parameters == local.expected_excluded_tls_parameters
     has_excluded_tls_value = core::contains(local.excluded_tls_values, local.tls_value)
     tls_not_set = local.tls_value == ""
   }
 
   enforce {
     condition = local.input_matches_supported_value
-    error_message = "input.excludeTlsParameters must remain ['disabled', 'enabled'] because this AWS control is not customizable. Current value: '${core::join(",", input.excludeTlsParameters)}'."
+    error_message = "input.exclude_tls_parameters must remain ['disabled', 'enabled'] because this AWS control is not customizable. Current value: '${core::join(",", input.exclude_tls_parameters)}'."
   }
 
   enforce {
@@ -66,11 +66,11 @@ resource_policy "aws_docdb_cluster" "tls_encryption_required" {
 
   enforce {
     condition = !local.tls_not_set
-    error_message = "DocumentDB cluster '${local.cluster_identifier}' uses parameter group '${local.param_group_name}' which does not have the 'tls' parameter explicitly set. Set the TLS parameter to a value other than the excluded values '${core::join(",", input.excludeTlsParameters)}'"
+    error_message = "DocumentDB cluster '${local.cluster_identifier}' uses parameter group '${local.param_group_name}' which does not have the 'tls' parameter explicitly set. Set the TLS parameter to a value other than the excluded values '${core::join(",", input.exclude_tls_parameters)}'"
   }
 
   enforce {
     condition = !local.has_excluded_tls_value
-    error_message = "DocumentDB cluster '${local.cluster_identifier}' has TLS set to excluded value '${local.tls_value}' in parameter group '${local.param_group_name}'. The excluded TLS parameter values for this control are '${core::join(",", input.excludeTlsParameters)}'"
+    error_message = "DocumentDB cluster '${local.cluster_identifier}' has TLS set to excluded value '${local.tls_value}' in parameter group '${local.param_group_name}'. The excluded TLS parameter values for this control are '${core::join(",", input.exclude_tls_parameters)}'"
   }
 }

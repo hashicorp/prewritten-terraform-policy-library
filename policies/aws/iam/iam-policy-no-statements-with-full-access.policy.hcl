@@ -16,7 +16,7 @@ input "iam-policy-no-statements-with-full-access-enforcement-level" {
   default = "advisory"
 }
 
-input "excludePermissionBoundaryPolicy" {
+input "full_access_exclude_permission_boundary_policy" {
     type = bool
     default = false
 }
@@ -45,7 +45,7 @@ resource_policy "aws_iam_policy" "deny_service_wildcards" {
         ]
 
         is_permission_boundary_policy = core::length(local.attached_permission_boundary_roles) + core::length(local.attached_permission_boundary_users) > 0
-        exclude_permission_boundary = input.excludePermissionBoundaryPolicy
+        exclude_permission_boundary = input.full_access_exclude_permission_boundary_policy
         should_evaluate = !(local.exclude_permission_boundary && local.is_permission_boundary_policy)
 
         violating_actions = [

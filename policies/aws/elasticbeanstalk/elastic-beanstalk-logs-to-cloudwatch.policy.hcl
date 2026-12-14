@@ -16,7 +16,7 @@ input "elastic-beanstalk-logs-to-cloudwatch-enforcement-level" {
   default = "advisory"
 }
 
-input "RetentionInDays" {
+input "retention_in_days" {
   type = string
   default = ""
 }
@@ -59,9 +59,9 @@ resource_policy "aws_elastic_beanstalk_environment" "logs_to_cloudwatch" {
     
     # Check if retention is valid (if specified)
     retention_valid = !local.has_retention || core::contains(local.valid_retention_values, local.retention_value)
-    retention_input_configured = input.RetentionInDays != ""
-    retention_input_allowed = !local.retention_input_configured || core::contains(local.valid_retention_values, input.RetentionInDays)
-    retention_matches_input = !local.retention_input_configured || local.retention_value == input.RetentionInDays
+    retention_input_configured = input.retention_in_days != ""
+    retention_input_allowed = !local.retention_input_configured || core::contains(local.valid_retention_values, input.retention_in_days)
+    retention_matches_input = !local.retention_input_configured || local.retention_value == input.retention_in_days
   }
 
   enforce {
@@ -71,16 +71,16 @@ resource_policy "aws_elastic_beanstalk_environment" "logs_to_cloudwatch" {
 
   enforce {
     condition = local.retention_valid
-    error_message = "Elastic Beanstalk environment '${local.env_name}' has invalid RetentionInDays value '${local.retention_value}'. Valid values are: ${core::join(", ", local.valid_retention_values)}"
+    error_message = "Elastic Beanstalk environment '${local.env_name}' has invalid retention_in_days value '${local.retention_value}'. Valid values are: ${core::join(", ", local.valid_retention_values)}"
   }
 
   enforce {
     condition = local.retention_input_allowed
-    error_message = "Elastic Beanstalk logs input RetentionInDays must be one of: ${core::join(", ", local.valid_retention_values)} when configured. Current input value: '${input.RetentionInDays}'."
+    error_message = "Elastic Beanstalk logs input retention_in_days must be one of: ${core::join(", ", local.valid_retention_values)} when configured. Current input value: '${input.retention_in_days}'."
   }
 
   enforce {
     condition = local.retention_matches_input
-    error_message = "Elastic Beanstalk environment '${local.env_name}' must set RetentionInDays = '${input.RetentionInDays}' in the 'aws:elasticbeanstalk:cloudwatch:logs' namespace when the input is configured. Current value: '${local.retention_value}'"
+    error_message = "Elastic Beanstalk environment '${local.env_name}' must set retention_in_days = '${input.retention_in_days}' in the 'aws:elasticbeanstalk:cloudwatch:logs' namespace when the input is configured. Current value: '${local.retention_value}'"
   }
 }

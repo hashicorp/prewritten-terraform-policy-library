@@ -16,7 +16,7 @@ input "rds-instance-default-admin-check-enforcement-level" {
   default = "advisory"
 }
 
-input "valid_instance_admin_usernames" {
+input "instance_valid_admin_usernames" {
     type = list(string)
     default = []
 }
@@ -24,11 +24,11 @@ input "valid_instance_admin_usernames" {
 resource_policy "aws_db_instance" "instance_admin_username_check" {
     enforcement_level = input.rds-instance-default-admin-check-enforcement-level
     locals {
-        rds_instance_has_input = core::length(input.valid_instance_admin_usernames) > 0
+        rds_instance_has_input = core::length(input.instance_valid_admin_usernames) > 0
         username = core::try(attrs.username, "")
         is_default_admin = local.username == "postgres" || local.username == "admin" || local.username == ""
 
-        input_usernames = input.valid_instance_admin_usernames
+        input_usernames = input.instance_valid_admin_usernames
         is_valid_input = !(core::contains(local.input_usernames, "postgres") || core::contains(local.input_usernames, "admin"))
     }
 

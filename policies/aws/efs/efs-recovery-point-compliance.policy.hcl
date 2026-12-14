@@ -16,31 +16,31 @@ input "efs-recovery-point-compliance-enforcement-level" {
   default = "advisory"
 }
 
-input "efs-recovery-point-compliance-resource_tags" {
+input "resource_tags" {
   type    = map(string)
   default = {}
 }
 
-input "efs-recovery-point-compliance-resource_id" {
+input "resource_id" {
   type    = string
   default = ""
 }
 
-input "efs-recovery-point-compliance-recovery_point_age_value" {
+input "recovery_point_age_value" {
   type    = number
   default = 1
 }
 
-input "efs-recovery-point-compliance-recovery_point_age_unit" {
+input "recovery_point_age_unit" {
   type    = string
   default = "days"
 }
 
 locals {
   efsrp_required_hours = (
-    input.efs-recovery-point-compliance-recovery_point_age_unit == "hours"
-    ? input.efs-recovery-point-compliance-recovery_point_age_value
-    : input.efs-recovery-point-compliance-recovery_point_age_value * 24
+    input.recovery_point_age_unit == "hours"
+    ? input.recovery_point_age_value
+    : input.recovery_point_age_value * 24
   )
 
   efsrp_all_backup_plans      = core::getresources("aws_backup_plan", {})
@@ -97,11 +97,11 @@ resource_policy "aws_efs_file_system" "efs_recovery_point_compliance" {
   enforcement_level = input.efs-recovery-point-compliance-enforcement-level
 
   filter = (
-    (input.efs-recovery-point-compliance-resource_id == "" ? true : (core::try(attrs.id, "") == input.efs-recovery-point-compliance-resource_id || core::try(attrs.arn, "") == input.efs-recovery-point-compliance-resource_id))
+    (input.resource_id == "" ? true : (core::try(attrs.id, "") == input.resource_id || core::try(attrs.arn, "") == input.resource_id))
     &&
     (
-      core::length(input.efs-recovery-point-compliance-resource_tags) == 0 ||
-      core::length([for k, v in input.efs-recovery-point-compliance-resource_tags : k if core::try(core::try(attrs.tags, {})[k], null) != v]) == 0
+      core::length(input.resource_tags) == 0 ||
+      core::length([for k, v in input.resource_tags : k if core::try(core::try(attrs.tags, {})[k], null) != v]) == 0
     )
   )
 

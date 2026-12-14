@@ -16,7 +16,7 @@ input "redshift-serverless-namespace-should-be-encrypted-with-cmk-enforcement-le
   default = "advisory"
 }
 
-input "redshift-serverless-kmsKeyArns" {
+input "serverless_kms_key_arns" {
   type    = list(string)
   default = []
 }
@@ -26,7 +26,7 @@ resource_policy "aws_redshiftserverless_namespace" "redshift_serverless_namespac
     kms_key_id_raw = core::try(attrs.kms_key_id, null)
     has_kms_key    = local.kms_key_id_raw != null && local.kms_key_id_raw != ""
 
-    allowed_arns   = input.redshift-serverless-kmsKeyArns
+    allowed_arns   = input.serverless_kms_key_arns
     has_arn_filter = core::length(local.allowed_arns) > 0
 
     # When a filter list is provided, the key must be one of the listed ARNs.

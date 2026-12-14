@@ -16,7 +16,7 @@ input "lambda-vpc-multi-az-check-enforcement-level" {
   default = "advisory"
 }
 
-input "availabilityZones" {
+input "min_availability_zones" {
   type = number
   default = 2
 }
@@ -31,7 +31,7 @@ resource_policy "aws_lambda_function" "vpc_multi_az_check" {
   filter = core::try(attrs.vpc_config, null) != null && core::length(core::try(attrs.vpc_config, [])) > 0
 
   locals {
-    valid_input = input.availabilityZones >= 2 && input.availabilityZones <= 6
+    valid_input = input.min_availability_zones >= 2 && input.min_availability_zones <= 6
 
     # vpc_config is a single block → index [0] to access subnet_ids
     subnet_ids = core::try(attrs.vpc_config[0].subnet_ids, [])
@@ -49,12 +49,12 @@ resource_policy "aws_lambda_function" "vpc_multi_az_check" {
     }
     distinct_azs = core::length(core::keys(local.unique_azs))
 
-    meets_requirement = local.distinct_azs >= input.availabilityZones
+    meets_requirement = local.distinct_azs >= input.min_availability_zones
   }
 
   enforce {
     condition = local.valid_input && local.meets_requirement
-    error_message = "Lambda function must operate in at least the required number of Availability Zones for high availability (input 'availabilityZones' must be between 2 and 6). Note: subnets referenced via data sources or hardcoded IDs (not declared as aws_subnet in this plan) cannot be resolved and will appear as 0 AZs. Add subnets from additional AZs to meet the requirement"
+    error_message = "Lambda function must operate in at least the required number of Availability Zones for high availability (input 'min_availability_zones' must be between 2 and 6). Note: subnets referenced via data sources or hardcoded IDs (not declared as aws_subnet in this plan) cannot be resolved and will appear as 0 AZs. Add subnets from additional AZs to meet the requirement"
   }
 }
 

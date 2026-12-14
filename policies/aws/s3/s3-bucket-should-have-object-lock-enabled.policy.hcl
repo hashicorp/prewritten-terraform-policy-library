@@ -15,7 +15,7 @@ input "s3-bucket-should-have-object-lock-enabled-enforcement-level" {
   default = "advisory"
 }
 
-input "mode" {
+input "retention_modes" {
   type    = list(string)
   default = []
 }
@@ -40,10 +40,10 @@ resource_policy "aws_s3_bucket" "s3_bucket_should_have_object_lock_enabled" {
     retention_mode  = local.retention_block != null ? core::try(local.retention_block.mode, null) : null
 
     mode_is_compliant = (
-      core::length(input.mode) == 0
+      core::length(input.retention_modes) == 0
       ? true
       : local.retention_mode != null
-      ? core::contains(input.mode, local.retention_mode)
+      ? core::contains(input.retention_modes, local.retention_mode)
       : false
     )
     is_compliant = local.is_enabled && local.mode_is_compliant

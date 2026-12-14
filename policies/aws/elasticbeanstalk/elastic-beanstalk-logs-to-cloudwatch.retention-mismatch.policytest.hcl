@@ -6,7 +6,7 @@ policytest {
 }
 
 inputs {
-    RetentionInDays = "14"
+    retention_in_days = "14"
   }
 
 # FAIL - Environment retention does not match configured input

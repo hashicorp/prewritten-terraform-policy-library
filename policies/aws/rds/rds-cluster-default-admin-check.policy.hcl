@@ -16,7 +16,7 @@ input "rds-cluster-default-admin-check-enforcement-level" {
   default = "advisory"
 }
 
-input "valid_cluster_admin_usernames" {
+input "cluster_valid_admin_usernames" {
     type = list(string)
     default = []
 }
@@ -24,11 +24,11 @@ input "valid_cluster_admin_usernames" {
 resource_policy "aws_rds_cluster" "cluster_admin_username_check" {
     enforcement_level = input.rds-cluster-default-admin-check-enforcement-level
     locals {
-        rds_cluster_has_input = core::length(input.valid_cluster_admin_usernames) > 0
+        rds_cluster_has_input = core::length(input.cluster_valid_admin_usernames) > 0
         master_username = core::try(attrs.master_username, "")
         is_default_admin = local.master_username == "postgres" || local.master_username == "admin" || local.master_username == ""
 
-        input_usernames = input.valid_cluster_admin_usernames
+        input_usernames = input.cluster_valid_admin_usernames
         is_valid_input = !(core::contains(local.input_usernames, "postgres") || core::contains(local.input_usernames, "admin"))
     }
 

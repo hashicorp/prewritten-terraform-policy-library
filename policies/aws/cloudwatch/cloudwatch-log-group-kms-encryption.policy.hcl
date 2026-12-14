@@ -16,7 +16,7 @@ input "cloudwatch-log-group-kms-encryption-enforcement-level" {
   default = "advisory"
 }
 
-input "cloudwatch-log-group-kms-encryption-kms_key_id" {
+input "kms_key_id" {
   type        = string
   default     = ""
   description = "Optional ARN of the KMS key required to encrypt CloudWatch Log Groups. If empty, any KMS key is acceptable as long as one is configured."
@@ -26,7 +26,7 @@ resource_policy "aws_cloudwatch_log_group" "cloudwatch_log_group_kms_encryption"
   enforcement_level = input.cloudwatch-log-group-kms-encryption-enforcement-level
 
   locals {
-    required_kms_key_id = input.cloudwatch-log-group-kms-encryption-kms_key_id
+    required_kms_key_id = input.kms_key_id
 
     kms_key_id_raw = core::try(attrs.kms_key_id, null)
     kms_key_id     = local.kms_key_id_raw == null ? "" : local.kms_key_id_raw

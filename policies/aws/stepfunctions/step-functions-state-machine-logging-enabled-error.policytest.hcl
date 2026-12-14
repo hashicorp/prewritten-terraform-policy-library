@@ -7,7 +7,7 @@ policytest {
 }
 
 inputs {
-  logLevel = "ERROR"
+  log_level = "ERROR"
 }
 
 # Pass case: Required minimum is ERROR; state machine uses ERROR (meets minimum)

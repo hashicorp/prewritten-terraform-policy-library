@@ -16,7 +16,7 @@ input "elbv2-multiple-az-enforcement-level" {
   default = "advisory"
 }
 
-input "minAvailabilityZones" {
+input "elbv2_min_availability_zones" {
     type = number
     default = 2
 }
@@ -32,7 +32,7 @@ resource_policy "aws_lb" "multiple_az_required" {
     enforcement_level = input.elbv2-multiple-az-enforcement-level
     locals {
         allowed_min_az_values = [2, 3, 4, 5, 6]
-        has_valid_min_az_input = core::contains(local.allowed_min_az_values, input.minAvailabilityZones)
+        has_valid_min_az_input = core::contains(local.allowed_min_az_values, input.elbv2_min_availability_zones)
 
         lb_name = core::try(attrs.name, "Load Balancer")
         lb_type = core::try(attrs.load_balancer_type, "application")
@@ -91,17 +91,17 @@ resource_policy "aws_lb" "multiple_az_required" {
             "${subnet.id} (${subnet.availability_zone})" if core::contains(local.target_subnet_ids, core::try(subnet.id, ""))
         ]
 
-        min_az_required = input.minAvailabilityZones
+        min_az_required = input.elbv2_min_availability_zones
         meets_minimum   = local.unique_target_az_count >= local.min_az_required
     }
 
     enforce {
         condition = local.has_valid_min_az_input
-        error_message = "input.minAvailabilityZones must be one of 2, 3, 4, 5, or 6. Current value: ${input.minAvailabilityZones}. The AWS Security Hub default is 2."
+        error_message = "input.elbv2_min_availability_zones must be one of 2, 3, 4, 5, or 6. Current value: ${input.elbv2_min_availability_zones}. The AWS Security Hub default is 2."
     }
 
     enforce {
         condition = local.meets_minimum
-        error_message = "Load Balancer has registered targets in fewer Availability Zones than required by input.minAvailabilityZones"
+        error_message = "Load Balancer has registered targets in fewer Availability Zones than required by input.elbv2_min_availability_zones"
     }
 }

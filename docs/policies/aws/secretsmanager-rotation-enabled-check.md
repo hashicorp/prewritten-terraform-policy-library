@@ -10,9 +10,9 @@ Parameters:
 
 | Parameter | Description | Type | Allowed custom values | Security Hub CSPM default value |
 | --------- | ----------- | ---- | --------------------- | -------------------------------- |
-| maximumAllowedRotationFrequency | Maximum number of days allowed for secret rotation frequency | Integer | 1 to 365 | No default value |
+| max_allowed_rotation_frequency | Maximum number of days allowed for secret rotation frequency | Integer | 1 to 365 | No default value |
 
-This control checks whether a secret stored in AWS Secrets Manager is configured with automatic rotation. The control fails if the secret isn't configured with automatic rotation. If you provide a custom value for the maximumAllowedRotationFrequency parameter, the control passes only if the secret is automatically rotated within the specified window of time.
+This control checks whether a secret stored in AWS Secrets Manager is configured with automatic rotation. The control fails if the secret isn't configured with automatic rotation. If you provide a custom value for the max_allowed_rotation_frequency parameter, the control passes only if the secret is automatically rotated within the specified window of time.
 
 Secrets Manager helps you improve the security posture of your organization. Secrets include database credentials, passwords, and third-party API keys. You can use Secrets Manager to store secrets centrally, encrypt secrets automatically, control access to secrets, and rotate secrets safely and automatically.
 

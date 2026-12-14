@@ -16,32 +16,32 @@ input "dynamodb-autoscaling-enabled-enforcement-level" {
   default = "advisory"
 }
 
-input "minProvisionedReadCapacity" {
+input "min_provisioned_read_capacity" {
   type    = number
   default = 0
 }
 
-input "maxProvisionedReadCapacity" {
+input "max_provisioned_read_capacity" {
   type    = number
   default = 0
 }
 
-input "targetReadUtilization" {
+input "target_read_utilization" {
   type    = number
   default = 0
 }
 
-input "minProvisionedWriteCapacity" {
+input "min_provisioned_write_capacity" {
   type    = number
   default = 0
 }
 
-input "maxProvisionedWriteCapacity" {
+input "max_provisioned_write_capacity" {
   type    = number
   default = 0
 }
 
-input "targetWriteUtilization" {
+input "target_write_utilization" {
   type    = number
   default = 0
 }
@@ -108,47 +108,47 @@ resource_policy "aws_dynamodb_table" "autoscaling_enabled" {
     actual_read_target_utilization = core::try(local.read_autoscaling_policy.target_tracking_scaling_policy_configuration[0].target_value, 0)
     actual_write_target_utilization = core::try(local.write_autoscaling_policy.target_tracking_scaling_policy_configuration[0].target_value, 0)
 
-    valid_min_read_capacity = input.minProvisionedReadCapacity == 0 || (input.minProvisionedReadCapacity >= 1 && input.minProvisionedReadCapacity <= 40000)
-    valid_max_read_capacity = input.maxProvisionedReadCapacity == 0 || (input.maxProvisionedReadCapacity >= 1 && input.maxProvisionedReadCapacity <= 40000)
-    valid_target_read_utilization = input.targetReadUtilization == 0 || (input.targetReadUtilization >= 20 && input.targetReadUtilization <= 90)
+    valid_min_read_capacity = input.min_provisioned_read_capacity == 0 || (input.min_provisioned_read_capacity >= 1 && input.min_provisioned_read_capacity <= 40000)
+    valid_max_read_capacity = input.max_provisioned_read_capacity == 0 || (input.max_provisioned_read_capacity >= 1 && input.max_provisioned_read_capacity <= 40000)
+    valid_target_read_utilization = input.target_read_utilization == 0 || (input.target_read_utilization >= 20 && input.target_read_utilization <= 90)
 
-    valid_min_write_capacity = input.minProvisionedWriteCapacity == 0 || (input.minProvisionedWriteCapacity >= 1 && input.minProvisionedWriteCapacity <= 40000)
-    valid_max_write_capacity = input.maxProvisionedWriteCapacity == 0 || (input.maxProvisionedWriteCapacity >= 1 && input.maxProvisionedWriteCapacity <= 40000)
-    valid_target_write_utilization = input.targetWriteUtilization == 0 || (input.targetWriteUtilization >= 20 && input.targetWriteUtilization <= 90)
+    valid_min_write_capacity = input.min_provisioned_write_capacity == 0 || (input.min_provisioned_write_capacity >= 1 && input.min_provisioned_write_capacity <= 40000)
+    valid_max_write_capacity = input.max_provisioned_write_capacity == 0 || (input.max_provisioned_write_capacity >= 1 && input.max_provisioned_write_capacity <= 40000)
+    valid_target_write_utilization = input.target_write_utilization == 0 || (input.target_write_utilization >= 20 && input.target_write_utilization <= 90)
 
-    read_configuration_valid = local.has_read_autoscaling_target && (input.minProvisionedReadCapacity == 0 || local.actual_min_read_capacity == input.minProvisionedReadCapacity) && (input.maxProvisionedReadCapacity == 0 || local.actual_max_read_capacity == input.maxProvisionedReadCapacity) && (input.targetReadUtilization == 0 || (local.has_read_autoscaling_policy && local.actual_read_target_utilization == input.targetReadUtilization))
+    read_configuration_valid = local.has_read_autoscaling_target && (input.min_provisioned_read_capacity == 0 || local.actual_min_read_capacity == input.min_provisioned_read_capacity) && (input.max_provisioned_read_capacity == 0 || local.actual_max_read_capacity == input.max_provisioned_read_capacity) && (input.target_read_utilization == 0 || (local.has_read_autoscaling_policy && local.actual_read_target_utilization == input.target_read_utilization))
 
-    write_configuration_valid = local.has_write_autoscaling_target && (input.minProvisionedWriteCapacity == 0 || local.actual_min_write_capacity == input.minProvisionedWriteCapacity) && (input.maxProvisionedWriteCapacity == 0 || local.actual_max_write_capacity == input.maxProvisionedWriteCapacity) && (input.targetWriteUtilization == 0 || (local.has_write_autoscaling_policy && local.actual_write_target_utilization == input.targetWriteUtilization))
+    write_configuration_valid = local.has_write_autoscaling_target && (input.min_provisioned_write_capacity == 0 || local.actual_min_write_capacity == input.min_provisioned_write_capacity) && (input.max_provisioned_write_capacity == 0 || local.actual_max_write_capacity == input.max_provisioned_write_capacity) && (input.target_write_utilization == 0 || (local.has_write_autoscaling_policy && local.actual_write_target_utilization == input.target_write_utilization))
   }
 
   enforce {
     condition = local.valid_min_read_capacity
-    error_message = "input.minProvisionedReadCapacity must be between 1 and 40000 when provided. Current value: ${input.minProvisionedReadCapacity}. Use 0 to leave the parameter unset."
+    error_message = "input.min_provisioned_read_capacity must be between 1 and 40000 when provided. Current value: ${input.min_provisioned_read_capacity}. Use 0 to leave the parameter unset."
   }
 
   enforce {
     condition = local.valid_max_read_capacity
-    error_message = "input.maxProvisionedReadCapacity must be between 1 and 40000 when provided. Current value: ${input.maxProvisionedReadCapacity}. Use 0 to leave the parameter unset."
+    error_message = "input.max_provisioned_read_capacity must be between 1 and 40000 when provided. Current value: ${input.max_provisioned_read_capacity}. Use 0 to leave the parameter unset."
   }
 
   enforce {
     condition = local.valid_target_read_utilization
-    error_message = "input.targetReadUtilization must be between 20 and 90 when provided. Current value: ${input.targetReadUtilization}. Use 0 to leave the parameter unset."
+    error_message = "input.target_read_utilization must be between 20 and 90 when provided. Current value: ${input.target_read_utilization}. Use 0 to leave the parameter unset."
   }
 
   enforce {
     condition = local.valid_min_write_capacity
-    error_message = "input.minProvisionedWriteCapacity must be between 1 and 40000 when provided. Current value: ${input.minProvisionedWriteCapacity}. Use 0 to leave the parameter unset."
+    error_message = "input.min_provisioned_write_capacity must be between 1 and 40000 when provided. Current value: ${input.min_provisioned_write_capacity}. Use 0 to leave the parameter unset."
   }
 
   enforce {
     condition = local.valid_max_write_capacity
-    error_message = "input.maxProvisionedWriteCapacity must be between 1 and 40000 when provided. Current value: ${input.maxProvisionedWriteCapacity}. Use 0 to leave the parameter unset."
+    error_message = "input.max_provisioned_write_capacity must be between 1 and 40000 when provided. Current value: ${input.max_provisioned_write_capacity}. Use 0 to leave the parameter unset."
   }
 
   enforce {
     condition = local.valid_target_write_utilization
-    error_message = "input.targetWriteUtilization must be between 20 and 90 when provided. Current value: ${input.targetWriteUtilization}. Use 0 to leave the parameter unset."
+    error_message = "input.target_write_utilization must be between 20 and 90 when provided. Current value: ${input.target_write_utilization}. Use 0 to leave the parameter unset."
   }
 
   enforce {

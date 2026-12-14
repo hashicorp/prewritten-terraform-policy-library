@@ -10,9 +10,9 @@ Parameters:
 
 | Parameter | Description | Type | Allowed custom values | Security Hub CSPM default value |
 | --------- | ----------- | ---- | --------------------- | -------------------------------- |
-| targetTransitionDays | Number of days after object creation when objects are transitioned to a specified storage class | Integer | 1 to 36500 | No default value |
-| targetExpirationDays | Number of days after object creation when objects are deleted | Integer | 1 to 36500 | No default value |
-| targetTransitionStorageClass | Destination S3 storage class type | Enum | STANDARD_IA, INTELLIGENT_TIERING, ONEZONE_IA, GLACIER, GLACIER_IR, DEEP_ARCHIVE | No default value |
+| target_transition_days | Number of days after object creation when objects are transitioned to a specified storage class | Integer | 1 to 36500 | No default value |
+| target_expiration_days | Number of days after object creation when objects are deleted | Integer | 1 to 36500 | No default value |
+| target_transition_storage_class | Destination S3 storage class type | Enum | STANDARD_IA, INTELLIGENT_TIERING, ONEZONE_IA, GLACIER, GLACIER_IR, DEEP_ARCHIVE | No default value |
 
 This control checks whether an Amazon S3 general purpose bucket has a Lifecycle configuration. The control fails if the bucket doesn't have a Lifecycle configuration. If you provide custom values for one or more of the preceding parameters, the control passes only if the policy includes the specified storage class, deletion time, or transition time.
 

@@ -16,7 +16,7 @@ input "ec2-internet-gateway-allow-authorized-vpc-only-enforcement-level" {
   default = "advisory"
 }
 
-input "ec2-internet-gateway-allow-authorized-vpc-only-authorized_vpc_ids" {
+input "authorized_vpc_ids" {
   type    = list(string)
   default = []
 }
@@ -27,7 +27,7 @@ resource_policy "aws_internet_gateway" "allow_authorized_vpc_only" {
   locals {
     vpc_id_raw      = core::try(attrs.vpc_id, null)
     vpc_id_set      = local.vpc_id_raw != null && local.vpc_id_raw != ""
-    authorized_list = input.ec2-internet-gateway-allow-authorized-vpc-only-authorized_vpc_ids
+    authorized_list = input.authorized_vpc_ids
     has_authorized  = core::length(local.authorized_list) > 0
     is_authorized   = local.vpc_id_set && local.has_authorized && core::contains(local.authorized_list, local.vpc_id_raw)
     vpc_id_display  = local.vpc_id_set ? local.vpc_id_raw : "undefined"
@@ -44,7 +44,7 @@ resource_policy "aws_internet_gateway_attachment" "allow_authorized_vpc_only" {
   locals {
     vpc_id_raw      = core::try(attrs.vpc_id, null)
     vpc_id_set      = local.vpc_id_raw != null && local.vpc_id_raw != ""
-    authorized_list = input.ec2-internet-gateway-allow-authorized-vpc-only-authorized_vpc_ids
+    authorized_list = input.authorized_vpc_ids
     has_authorized  = core::length(local.authorized_list) > 0
     is_authorized   = local.vpc_id_set && local.has_authorized && core::contains(local.authorized_list, local.vpc_id_raw)
     vpc_id_display  = local.vpc_id_set ? local.vpc_id_raw : "undefined"

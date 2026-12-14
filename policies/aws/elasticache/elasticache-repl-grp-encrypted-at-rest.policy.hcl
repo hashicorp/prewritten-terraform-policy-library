@@ -2,7 +2,7 @@
 
 # ElastiCache replication groups should be encrypted at rest
 
-input "approved_kms_keys" {
+input "kms_key_ids" {
     type = list(string)
     default = []
 }
@@ -29,7 +29,7 @@ resource_policy "aws_elasticache_replication_group" "elasticache-rg-encrypted-at
     }
 
     enforce {
-        condition = local.at_rest_encryption && (core::length(input.approved_kms_keys) > 0 && core::try(attrs.kms_key_id, "") != "" ? core::contains(input.approved_kms_keys, core::try(attrs.kms_key_id, "")) : true)
+        condition = local.at_rest_encryption && (core::length(input.kms_key_ids) > 0 && core::try(attrs.kms_key_id, "") != "" ? core::contains(input.kms_key_ids, core::try(attrs.kms_key_id, "")) : true)
         error_message = "ElastiCache replication group is not encrypted at rest"
     }
 }

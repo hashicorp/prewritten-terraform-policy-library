@@ -15,20 +15,20 @@ input "vpc-sg-open-only-to-authorized-ports-enforcement-level" {
   default = "advisory"
 }
 
-input "authorizedTcpPorts" {
+input "authorized_tcp_ports" {
   type    = list(number)
   default = [80, 443]
 }
 
-input "authorizedUdpPorts" {
+input "authorized_udp_ports" {
   type    = list(number)
   default = []
 }
 
 locals {
  
-  authorized_tcp_ports = input.authorizedTcpPorts
-  authorized_udp_ports = input.authorizedUdpPorts
+  authorized_tcp_ports = input.authorized_tcp_ports
+  authorized_udp_ports = input.authorized_udp_ports
 
   # Input validation: lists must contain between 1 and 32 entries (UDP may be empty),
   # and every entry must be a valid port number (1-65535).
@@ -92,12 +92,12 @@ resource_policy "aws_security_group" "restrict_unrestricted_ingress" {
 
   enforce {
     condition     = local.valid_tcp_ports
-    error_message = "input.authorizedTcpPorts must be a list of 1 to 32 TCP port numbers (1-65535)."
+    error_message = "input.authorized_tcp_ports must be a list of 1 to 32 TCP port numbers (1-65535)."
   }
 
   enforce {
     condition     = local.valid_udp_ports
-    error_message = "input.authorizedUdpPorts must be empty or a list of 1 to 32 UDP port numbers (1-65535)."
+    error_message = "input.authorized_udp_ports must be empty or a list of 1 to 32 UDP port numbers (1-65535)."
   }
 
   enforce {
@@ -136,12 +136,12 @@ resource_policy "aws_vpc_security_group_ingress_rule" "restrict_unrestricted_ing
 
   enforce {
     condition     = local.valid_tcp_ports
-    error_message = "input.authorizedTcpPorts must be a list of 1 to 32 TCP port numbers (1-65535)."
+    error_message = "input.authorized_tcp_ports must be a list of 1 to 32 TCP port numbers (1-65535)."
   }
 
   enforce {
     condition     = local.valid_udp_ports
-    error_message = "input.authorizedUdpPorts must be empty or a list of 1 to 32 UDP port numbers (1-65535)."
+    error_message = "input.authorized_udp_ports must be empty or a list of 1 to 32 UDP port numbers (1-65535)."
   }
 
   enforce {

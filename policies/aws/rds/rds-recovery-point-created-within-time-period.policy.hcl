@@ -16,22 +16,22 @@ input "rds-recovery-point-created-within-time-period-enforcement-level" {
   default = "advisory"
 }
 
-input "rds-recovery-point-created-within-time-period-recovery_point_age_value" {
+input "rds_recovery_point_age_value" {
   type    = number
   default = 1
 }
 
-input "rds-recovery-point-created-within-time-period-recovery_point_age_unit" {
+input "rds_recovery_point_age_unit" {
   type    = string
   default = "days"
 }
 
-input "rds-recovery-point-created-within-time-period-resource_id" {
+input "rds_resource_id" {
   type    = string
   default = ""
 }
 
-input "rds-recovery-point-created-within-time-period-resource_tags" {
+input "rds_resource_tags" {
   type    = map(string)
   default = {}
 }
@@ -53,16 +53,16 @@ locals {
 
 resource_policy "aws_db_instance" "rds_recovery_point_created_within_time_period" {
   filter = (
-    input.rds-recovery-point-created-within-time-period-resource_id == "" || core::try(attrs.identifier, "") == input.rds-recovery-point-created-within-time-period-resource_id
+    input.rds_resource_id == "" || core::try(attrs.identifier, "") == input.rds_resource_id
     ) && (
-    core::length(input.rds-recovery-point-created-within-time-period-resource_tags) == 0 ||
+    core::length(input.rds_resource_tags) == 0 ||
     core::length([
-      for k, v in input.rds-recovery-point-created-within-time-period-resource_tags : k
+      for k, v in input.rds_resource_tags : k
       if core::contains(
         [for tk, tv in core::try(attrs.tags, {}) : "${tk}=${tv}"],
         "${k}=${v}"
       )
-    ]) == core::length(input.rds-recovery-point-created-within-time-period-resource_tags)
+    ]) == core::length(input.rds_resource_tags)
   )
 
   locals {
@@ -98,27 +98,27 @@ resource_policy "aws_db_instance" "rds_recovery_point_created_within_time_period
 
   enforce {
     condition     = local.in_backup_selection
-    error_message = "RDS instance '${local.rds_identifier}' is not included in any AWS Backup selection. Recovery points must be created within ${input.rds-recovery-point-created-within-time-period-recovery_point_age_value} ${input.rds-recovery-point-created-within-time-period-recovery_point_age_unit}. Configure AWS Backup with proper dependencies (aws_backup_plan, aws_iam_role) to ensure timely recovery points."
+    error_message = "RDS instance '${local.rds_identifier}' is not included in any AWS Backup selection. Recovery points must be created within ${input.rds_recovery_point_age_value} ${input.rds_recovery_point_age_unit}. Configure AWS Backup with proper dependencies (aws_backup_plan, aws_iam_role) to ensure timely recovery points."
   }
 
   enforce {
     condition     = local.has_backup_config
-    error_message = "RDS instance '${local.rds_identifier}' does not have adequate backup configuration to ensure recovery points are created within ${input.rds-recovery-point-created-within-time-period-recovery_point_age_value} ${input.rds-recovery-point-created-within-time-period-recovery_point_age_unit}. Set backup_retention_period to a value greater than 0 to enable automated backups."
+    error_message = "RDS instance '${local.rds_identifier}' does not have adequate backup configuration to ensure recovery points are created within ${input.rds_recovery_point_age_value} ${input.rds_recovery_point_age_unit}. Set backup_retention_period to a value greater than 0 to enable automated backups."
   }
 }
 
 resource_policy "aws_rds_cluster" "rds_recovery_point_created_within_time_period" {
   filter = (
-    input.rds-recovery-point-created-within-time-period-resource_id == "" || core::try(attrs.cluster_identifier, "") == input.rds-recovery-point-created-within-time-period-resource_id
+    input.rds_resource_id == "" || core::try(attrs.cluster_identifier, "") == input.rds_resource_id
     ) && (
-    core::length(input.rds-recovery-point-created-within-time-period-resource_tags) == 0 ||
+    core::length(input.rds_resource_tags) == 0 ||
     core::length([
-      for k, v in input.rds-recovery-point-created-within-time-period-resource_tags : k
+      for k, v in input.rds_resource_tags : k
       if core::contains(
         [for tk, tv in core::try(attrs.tags, {}) : "${tk}=${tv}"],
         "${k}=${v}"
       )
-    ]) == core::length(input.rds-recovery-point-created-within-time-period-resource_tags)
+    ]) == core::length(input.rds_resource_tags)
   )
 
   locals {
@@ -154,11 +154,11 @@ resource_policy "aws_rds_cluster" "rds_recovery_point_created_within_time_period
 
   enforce {
     condition     = local.in_backup_selection
-    error_message = "RDS cluster '${local.rds_identifier}' is not included in any AWS Backup selection. Recovery points must be created within ${input.rds-recovery-point-created-within-time-period-recovery_point_age_value} ${input.rds-recovery-point-created-within-time-period-recovery_point_age_unit}. Configure AWS Backup with proper dependencies (aws_backup_plan, aws_iam_role) to ensure timely recovery points."
+    error_message = "RDS cluster '${local.rds_identifier}' is not included in any AWS Backup selection. Recovery points must be created within ${input.rds_recovery_point_age_value} ${input.rds_recovery_point_age_unit}. Configure AWS Backup with proper dependencies (aws_backup_plan, aws_iam_role) to ensure timely recovery points."
   }
 
   enforce {
     condition     = local.has_backup_config
-    error_message = "RDS cluster '${local.rds_identifier}' does not have adequate backup configuration to ensure recovery points are created within ${input.rds-recovery-point-created-within-time-period-recovery_point_age_value} ${input.rds-recovery-point-created-within-time-period-recovery_point_age_unit}. Set backup_retention_period to a value greater than 0 to enable automated backups."
+    error_message = "RDS cluster '${local.rds_identifier}' does not have adequate backup configuration to ensure recovery points are created within ${input.rds_recovery_point_age_value} ${input.rds_recovery_point_age_unit}. Set backup_retention_period to a value greater than 0 to enable automated backups."
   }
 }

@@ -10,7 +10,7 @@ Parameters:
 
 | Parameter | Description | Type | Allowed custom values | Security Hub CSPM default value |
 | --------- | ----------- | ---- | --------------------- | -------------------------------- |
-| availabilityZones | Minimum number of Availability Zones | Enum | 2, 3, 4, 5, 6 | 2 |
+| min_availability_zones | Minimum number of Availability Zones | Enum | 2, 3, 4, 5, 6 | 2 |
 
 This control checks if an AWS Lambda function that connects to a virtual private cloud (VPC) operates in at least the specified number of Availability Zone (AZs). The control fails if the function doesn't operate in at least the specified number of AZs. Unless you provide a custom parameter value for the minimum number of AZs, Security Hub CSPM uses a default value of two AZs.
 

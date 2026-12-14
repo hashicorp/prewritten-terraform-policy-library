@@ -16,22 +16,22 @@ input "aurora-recovery-point-created-enforcement-level" {
   default = "advisory"
 }
 
-input "aurora-recovery-point-created-recovery_point_age_value" {
+input "aurora_recovery_point_age_value" {
   type    = number
   default = 1
 }
 
-input "aurora-recovery-point-created-recovery_point_age_unit" {
+input "aurora_recovery_point_age_unit" {
   type    = string
   default = "days"
 }
 
-input "aurora-recovery-point-created-resource_id" {
+input "aurora_resource_id" {
   type    = string
   default = ""
 }
 
-input "aurora-recovery-point-created-resource_tags" {
+input "aurora_resource_tags" {
   type    = map(string)
   default = {}
 }
@@ -77,19 +77,19 @@ resource_policy "aws_rds_cluster" "aurora_recovery_point_created" {
 
   locals {
     cluster_identifier  = core::try(attrs.cluster_identifier, "")
-    matches_resource_id = input.aurora-recovery-point-created-resource_id == "" ? true : local.cluster_identifier == input.aurora-recovery-point-created-resource_id
+    matches_resource_id = input.aurora_resource_id == "" ? true : local.cluster_identifier == input.aurora_resource_id
 
     cluster_tags_raw = core::try(attrs.tags, null)
     cluster_tags     = local.cluster_tags_raw != null ? local.cluster_tags_raw : {}
 
-    unmatched_filter_tags = [for k, v in input.aurora-recovery-point-created-resource_tags : k if
+    unmatched_filter_tags = [for k, v in input.aurora_resource_tags : k if
       core::try(local.cluster_tags[k], null) != v
     ]
-    matches_resource_tags = core::length(input.aurora-recovery-point-created-resource_tags) == 0 || core::length(local.unmatched_filter_tags) == 0
+    matches_resource_tags = core::length(input.aurora_resource_tags) == 0 || core::length(local.unmatched_filter_tags) == 0
 
     in_scope = local.matches_resource_id && local.matches_resource_tags
 
-    required_hours = input.aurora-recovery-point-created-recovery_point_age_unit == "hours" ? input.aurora-recovery-point-created-recovery_point_age_value : input.aurora-recovery-point-created-recovery_point_age_value * 24
+    required_hours = input.aurora_recovery_point_age_unit == "hours" ? input.aurora_recovery_point_age_value : input.aurora_recovery_point_age_value * 24
 
     backup_retention   = core::try(attrs.backup_retention_period, 0)
     has_backup_enabled = (local.backup_retention * 24) >= local.required_hours
@@ -128,6 +128,6 @@ resource_policy "aws_rds_cluster" "aurora_recovery_point_created" {
   enforcement_level = input.aurora-recovery-point-created-enforcement-level
   enforce {
     condition     = !local.in_scope || local.is_compliant
-    error_message = "Aurora DB cluster '${local.cluster_identifier}' must have either automated backups enabled with a backup_retention_period covering at least ${input.aurora-recovery-point-created-recovery_point_age_value} ${input.aurora-recovery-point-created-recovery_point_age_unit} or be associated with a compliant AWS Backup plan via an aws_backup_selection. Current backup_retention_period: ${local.backup_retention}."
+    error_message = "Aurora DB cluster '${local.cluster_identifier}' must have either automated backups enabled with a backup_retention_period covering at least ${input.aurora_recovery_point_age_value} ${input.aurora_recovery_point_age_unit} or be associated with a compliant AWS Backup plan via an aws_backup_selection. Current backup_retention_period: ${local.backup_retention}."
   }
 }

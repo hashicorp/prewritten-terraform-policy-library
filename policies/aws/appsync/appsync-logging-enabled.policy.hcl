@@ -15,7 +15,7 @@ input "appsync-logging-enabled-enforcement-level" {
   default = "advisory"
 }
 
-input "fieldLoggingLevel" {
+input "field_logging_level" {
     type = string
     default = ""
 }
@@ -37,7 +37,7 @@ resource_policy "aws_appsync_graphql_api" "field_logging_enabled" {
         has_cloudwatch_logs_role_arn = local.cloudwatch_logs_role_arn != ""
         
         valid_input_levels = ["ERROR", "ALL"]
-        required_log_level = input.fieldLoggingLevel != "" ? input.fieldLoggingLevel : "ERROR"
+        required_log_level = input.field_logging_level != "" ? input.field_logging_level : "ERROR"
         has_valid_input_level = core::contains(local.valid_input_levels, local.required_log_level)
         
         # Check if the configured level meets the required minimum.
@@ -50,12 +50,12 @@ resource_policy "aws_appsync_graphql_api" "field_logging_enabled" {
 
     enforce {
         condition = local.has_valid_input_level
-        error_message = "input.fieldLoggingLevel must be one of ERROR or ALL. Current value: '${input.fieldLoggingLevel}'. Leave it empty to use the default minimum of 'ERROR'."
+        error_message = "input.field_logging_level must be one of ERROR or ALL. Current value: '${input.field_logging_level}'. Leave it empty to use the default minimum of 'ERROR'."
     }
 
     enforce {
         condition = local.has_log_config
-        error_message = "AppSync API does not have log_config defined. Field-level logging must be enabled with field_log_level set to at least the required minimum from input.fieldLoggingLevel (default 'ERROR') and a valid cloudwatch_logs_role_arn to meet AWS Security Hub AppSync.2 requirements"
+        error_message = "AppSync API does not have log_config defined. Field-level logging must be enabled with field_log_level set to at least the required minimum from input.field_logging_level (default 'ERROR') and a valid cloudwatch_logs_role_arn to meet AWS Security Hub AppSync.2 requirements"
     }
 
     enforce {
@@ -66,7 +66,7 @@ resource_policy "aws_appsync_graphql_api" "field_logging_enabled" {
     # Enforce: Field log level must be ERROR or ALL
     enforce {
         condition = !local.has_log_config || local.has_valid_log_level
-        error_message = "AppSync API field_log_level '${local.field_log_level}' does not satisfy the required minimum from input.fieldLoggingLevel='${local.required_log_level}'. Set log_config.field_log_level to '${local.required_log_level}' or a more verbose level"
+        error_message = "AppSync API field_log_level '${local.field_log_level}' does not satisfy the required minimum from input.field_logging_level='${local.required_log_level}'. Set log_config.field_log_level to '${local.required_log_level}' or a more verbose level"
     }
 
 }

@@ -16,7 +16,7 @@ input "s3-bucket-should-have-event-notifications-enabled-enforcement-level" {
   default = "advisory"
 }
 
-input "eventTypes" {
+input "event_types" {
   type    = list(string)
   default = []
 }
@@ -33,7 +33,7 @@ resource_policy "aws_s3_bucket" "event_notifications_enabled" {
       if core::length(core::try(n.topic, null) != null ? n.topic : []) > 0
     ]
 
-    required_events  = input.eventTypes
+    required_events  = input.event_types
     has_event_filter = core::length(local.required_events) > 0
 
     all_configured_events = core::flatten([
@@ -54,6 +54,6 @@ resource_policy "aws_s3_bucket" "event_notifications_enabled" {
   enforcement_level = input.s3-bucket-should-have-event-notifications-enabled-enforcement-level
   enforce {
     condition     = core::length(local.notifications_with_topic) > 0 && local.all_required_events_present
-    error_message = "S3 Buckets should have event notifications enabled${local.has_event_filter ? " for the following event types: ${core::join(",", input.eventTypes)}" : ""}"
+    error_message = "S3 Buckets should have event notifications enabled${local.has_event_filter ? " for the following event types: ${core::join(",", input.event_types)}" : ""}"
   }
 }

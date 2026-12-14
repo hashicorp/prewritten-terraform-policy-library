@@ -16,28 +16,28 @@ input "dynamo-db-recovery-point-created-enforcement-level" {
   default = "advisory"
 }
 
-input "dynamo-db-recovery-point-created-resource_tags" {
+input "resource_tags" {
   type    = map(string)
   default = {}
 }
 
-input "dynamo-db-recovery-point-created-resource_id" {
+input "resource_id" {
   type    = string
   default = ""
 }
 
-input "dynamo-db-recovery-point-created-recovery_point_age_value" {
+input "recovery_point_age_value" {
   type    = number
   default = 1
 }
 
-input "dynamo-db-recovery-point-created-recovery_point_age_unit" {
+input "recovery_point_age_unit" {
   type    = string
   default = "days"
 }
 
 locals {
-  ddbrp_required_hours = input.dynamo-db-recovery-point-created-recovery_point_age_unit == "hours" ? input.dynamo-db-recovery-point-created-recovery_point_age_value : input.dynamo-db-recovery-point-created-recovery_point_age_value * 24
+  ddbrp_required_hours = input.recovery_point_age_unit == "hours" ? input.recovery_point_age_value : input.recovery_point_age_value * 24
 
   ddbrp_all_backup_plans      = core::getresources("aws_backup_plan", {})
   ddbrp_all_backup_selections = core::getresources("aws_backup_selection", {})
@@ -81,12 +81,12 @@ locals {
 
 resource_policy "aws_dynamodb_table" "recovery_point_created" {
   filter = (
-    (input.dynamo-db-recovery-point-created-resource_id == "" ? true : core::try(attrs.name, "") == input.dynamo-db-recovery-point-created-resource_id)
+    (input.resource_id == "" ? true : core::try(attrs.name, "") == input.resource_id)
     &&
     (
-      core::length(input.dynamo-db-recovery-point-created-resource_tags) == 0 ||
+      core::length(input.resource_tags) == 0 ||
       core::alltrue([
-        for k, v in input.dynamo-db-recovery-point-created-resource_tags :
+        for k, v in input.resource_tags :
         core::try(core::try(attrs.tags, {})[k], null) == v
       ])
     )

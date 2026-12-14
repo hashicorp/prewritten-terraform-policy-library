@@ -16,7 +16,7 @@ input "ec2-instance-profile-required-enforcement-level" {
   default = "advisory"
 }
 
-input "ec2-instance-profile-required-allowed_iam_instance_profiles" {
+input "allowed_iam_instance_profiles" {
   type    = list(string)
   default = []
 }
@@ -32,7 +32,7 @@ resource_policy "aws_instance" "ec2_instance_profile_required" {
     profile_name_parts = core::split("/", local.profile_value)
     profile_name       = core::length(local.profile_name_parts) > 1 ? local.profile_name_parts[core::length(local.profile_name_parts) - 1] : local.profile_value
 
-    allowed_list   = input.ec2-instance-profile-required-allowed_iam_instance_profiles
+    allowed_list   = input.allowed_iam_instance_profiles
     has_allow_list = core::length(local.allowed_list) > 0
 
     allowed_short_names = [for allowed in local.allowed_list :

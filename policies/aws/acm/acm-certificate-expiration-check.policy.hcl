@@ -16,7 +16,7 @@ input "acm-certificate-expiration-check-enforcement-level" {
   default = "advisory"
 }
 
-input "daysToExpiration" {
+input "days_to_expiration" {
     type = number
     default = 14
 }
@@ -27,7 +27,7 @@ resource_policy "aws_acm_certificate" "certificate_renewal_check" {
     # Default: 14 days
     # Allowed range: 14 to 365 days
     locals {
-        days_to_expiration_threshold = input.daysToExpiration
+        days_to_expiration_threshold = input.days_to_expiration
         
         # Safe access to certificate attributes
         not_after = core::try(attrs.not_after, null)
@@ -57,11 +57,11 @@ resource_policy "aws_acm_certificate" "certificate_renewal_check" {
     
     enforce {
         condition = !local.needs_attention
-        error_message = "ACM certificate requires attention for renewal. Certificate status: ${local.status}, Renewal eligibility: ${local.renewal_eligibility}. The configured daysToExpiration threshold is ${local.days_to_expiration_threshold} days. For DNS-validated certificates, ensure DNS records are properly configured. For email-validated certificates, respond to validation emails. For imported certificates, manual renewal is required before expiration"
+        error_message = "ACM certificate requires attention for renewal. Certificate status: ${local.status}, Renewal eligibility: ${local.renewal_eligibility}. The configured days_to_expiration threshold is ${local.days_to_expiration_threshold} days. For DNS-validated certificates, ensure DNS records are properly configured. For email-validated certificates, respond to validation emails. For imported certificates, manual renewal is required before expiration"
     }
     
     enforce {
         condition = local.not_after != null
-        error_message = "ACM certificate is missing expiration date (not_after attribute). This may indicate the certificate is still being provisioned or has an error. The configured daysToExpiration threshold is ${local.days_to_expiration_threshold} days"
+        error_message = "ACM certificate is missing expiration date (not_after attribute). This may indicate the certificate is still being provisioned or has an error. The configured days_to_expiration threshold is ${local.days_to_expiration_threshold} days"
     }
 }

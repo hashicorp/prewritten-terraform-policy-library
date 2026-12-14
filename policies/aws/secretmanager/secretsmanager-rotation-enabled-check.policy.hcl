@@ -16,7 +16,7 @@ input "secretsmanager-rotation-enabled-check-enforcement-level" {
   default = "advisory"
 }
 
-input "maximumAllowedRotationFrequency" {
+input "max_allowed_rotation_frequency" {
   type    = number
   default = 0
 }
@@ -41,7 +41,7 @@ resource_policy "aws_secretsmanager_secret" "rotation_enabled_check" {
     rotation_rules        = core::try(local.matching_rotation.rotation_rules, [])
     rotation_days_raw     = core::length(local.rotation_rules) > 0 ? core::try(local.rotation_rules[0].automatically_after_days, null) : null
     rotation_days         = local.rotation_days_raw != null ? local.rotation_days_raw : 0
-    frequency_input       = input.maximumAllowedRotationFrequency
+    frequency_input       = input.max_allowed_rotation_frequency
     frequency_input_valid = local.frequency_input == 0 || (local.frequency_input >= 1 && local.frequency_input <= 365)
     frequency_exceeds_max = local.frequency_input > 0 && local.rotation_days > 0 && local.rotation_days > local.frequency_input
   }
@@ -49,7 +49,7 @@ resource_policy "aws_secretsmanager_secret" "rotation_enabled_check" {
   # Validate input parameter range (Config rule allows 1-365; 0 means "not set" in this policy).
   enforce {
     condition     = local.frequency_input_valid
-    error_message = "input.maximumAllowedRotationFrequency must be between 1 and 365 when provided (use 0 to leave unset)."
+    error_message = "input.max_allowed_rotation_frequency must be between 1 and 365 when provided (use 0 to leave unset)."
   }
 
   # Rotation must be enabled.
@@ -61,6 +61,6 @@ resource_policy "aws_secretsmanager_secret" "rotation_enabled_check" {
   # Rotation frequency must not exceed the configured maximum.
   enforce {
     condition     = !local.frequency_exceeds_max
-    error_message = "Secret rotation frequency exceeds maximumAllowedRotationFrequency"
+    error_message = "Secret rotation frequency exceeds max_allowed_rotation_frequency"
   }
 }

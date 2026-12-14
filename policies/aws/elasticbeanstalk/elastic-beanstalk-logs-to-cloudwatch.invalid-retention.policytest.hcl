@@ -5,10 +5,10 @@ policytest {
   
 }
 inputs {
-    RetentionInDays = "45"
+    retention_in_days = "45"
   }
 
-# FAIL - Invalid RetentionInDays input value (not in allowed set)
+# FAIL - Invalid retention_in_days input value (not in allowed set)
 resource "aws_elastic_beanstalk_environment" "fail_with_invalid_retention_input" {
   expect_failure = true
   attrs = {
