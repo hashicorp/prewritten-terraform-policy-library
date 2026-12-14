@@ -5,7 +5,7 @@ policytest {
 }
 
 inputs {
-  iam-managed-policy-should-be-attached-to-role-managed_policy_arns = [
+  managed_policy_arns = [
     "arn:aws:iam::aws:policy/ReadOnlyAccess",
     "arn:aws:iam::aws:policy/SecurityAudit",
   ]

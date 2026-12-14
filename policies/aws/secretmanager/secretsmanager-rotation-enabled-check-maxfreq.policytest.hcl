@@ -7,7 +7,7 @@ policytest {
 }
 
 inputs {
-    maximumAllowedRotationFrequency = 90
+    max_allowed_rotation_frequency = 90
   }
 
 # Test: FAIL - Secret with excessive rotation frequency (120 days) when max is 90

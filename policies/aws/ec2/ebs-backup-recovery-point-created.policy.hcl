@@ -16,27 +16,22 @@ input "ebs-backup-recovery-point-created-enforcement-level" {
   default = "advisory"
 }
 
-input "ebs-backup-recovery-point-created-max_hours_since_backup" {
-  type    = number
-  default = 24
+input "ebs_resource_tags" {
+  type    = map(string)
+  default = {}
 }
 
-input "ebs-backup-recovery-point-created-resource_tags" {
+input "ebs_resource_id" {
   type    = string
   default = ""
 }
 
-input "ebs-backup-recovery-point-created-resource_id" {
-  type    = string
-  default = ""
-}
-
-input "ebs-backup-recovery-point-created-recovery_point_age_value" {
+input "ebs_recovery_point_age_value" {
   type    = number
   default = 1
 }
 
-input "ebs-backup-recovery-point-created-recovery_point_age_unit" {
+input "ebs_recovery_point_age_unit" {
   type    = string
   default = "days"
 }
@@ -45,11 +40,11 @@ locals {
   ebsrp_all_backup_plans      = core::getresources("aws_backup_plan", {})
   ebsrp_all_backup_selections = core::getresources("aws_backup_selection", {})
 
-  ebsrp_required_hours = (input.ebs-backup-recovery-point-created-recovery_point_age_value != 1 || input.ebs-backup-recovery-point-created-recovery_point_age_unit != "days") ? (
-    input.ebs-backup-recovery-point-created-recovery_point_age_unit == "hours"
-    ? input.ebs-backup-recovery-point-created-recovery_point_age_value
-    : input.ebs-backup-recovery-point-created-recovery_point_age_value * 24
-  ) : input.ebs-backup-recovery-point-created-max_hours_since_backup
+  ebsrp_required_hours = (
+    input.ebs_recovery_point_age_unit == "hours"
+    ? input.ebs_recovery_point_age_value
+    : input.ebs_recovery_point_age_value * 24
+  )
 
   ebsrp_plan_rules = [for p in local.ebsrp_all_backup_plans : {
     id   = core::try(p.id, null) == null ? "" : p.id
@@ -90,17 +85,17 @@ resource_policy "aws_ebs_volume" "ebs_backup_recovery_point_created" {
 
   filter = (
     (
-      input.ebs-backup-recovery-point-created-resource_id == "" ? true : (
-        core::try(attrs.id, "") == input.ebs-backup-recovery-point-created-resource_id ||
-        core::try(attrs.arn, "") == input.ebs-backup-recovery-point-created-resource_id
+      input.ebs_resource_id == "" ? true : (
+        core::try(attrs.id, "") == input.ebs_resource_id ||
+        core::try(attrs.arn, "") == input.ebs_resource_id
       )
     )
     &&
     (
-      input.ebs-backup-recovery-point-created-resource_tags == "" ? true :
+      core::length(input.ebs_resource_tags) == 0 ||
       core::length([
-        for k, v in core::try(core::jsondecode(input.ebs-backup-recovery-point-created-resource_tags), {}) : k
-        if core::try((core::try(attrs.tags, null) != null ? attrs.tags : {})[k], "") != v
+        for k, v in input.ebs_resource_tags : k
+        if core::try((core::try(attrs.tags, null) != null ? attrs.tags : {})[k], null) != v
       ]) == 0
     )
   )
@@ -161,6 +156,6 @@ resource_policy "aws_ebs_volume" "ebs_backup_recovery_point_created" {
 
   enforce {
     condition     = core::length(local.matching_selections) > 0
-    error_message = "Amazon EBS volume '${local.volume_id}' is not associated with a compliant AWS Backup plan scheduled within ${local.ebsrp_required_hours} hour(s) (equivalent to ${input.ebs-backup-recovery-point-created-recovery_point_age_value} ${input.ebs-backup-recovery-point-created-recovery_point_age_unit})."
+    error_message = "Amazon EBS volume '${local.volume_id}' is not associated with a compliant AWS Backup plan scheduled within ${local.ebsrp_required_hours} hour(s) (equivalent to ${input.ebs_recovery_point_age_value} ${input.ebs_recovery_point_age_unit})."
   }
 }

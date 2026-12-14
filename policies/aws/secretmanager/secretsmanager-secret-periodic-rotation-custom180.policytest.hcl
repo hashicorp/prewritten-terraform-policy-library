@@ -7,10 +7,10 @@ policytest {
 }
 
 inputs  {
-    maxDaysSinceRotation = 180
+    max_days_since_rotation = 180
 } 
 
-# PASS - Custom maxDaysSinceRotation=180 allows 120 days
+# PASS - Custom max_days_since_rotation=180 allows 120 days
 resource "aws_secretsmanager_secret_rotation" "compliant_custom_120d" {
   attrs = {
     secret_id           = "arn:aws:secretsmanager:us-east-1:123456789012:secret:test-secret-custom"

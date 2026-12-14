@@ -16,7 +16,7 @@ input "cloudwatch-unauthorised-api-alarm-enforcement-level" {
   default = "advisory"
 }
 
-input "cloudwatch-unauthorised-api-alarm-metric-namespace" {
+input "unauthorised_api_metric_namespace" {
   type    = string
   default = "LogMetrics"
 }
@@ -39,7 +39,7 @@ locals {
       for event in local.unauthorized_api_calls_required_events : event
       if core::try(core::contains_substring(filter.pattern, event), false)
     ]) == core::length(local.unauthorized_api_calls_required_events) &&
-       core::try(filter.metric_transformation[0].namespace, "") == input.cloudwatch-unauthorised-api-alarm-metric-namespace &&
+       core::try(filter.metric_transformation[0].namespace, "") == input.unauthorised_api_metric_namespace &&
        core::try(filter.metric_transformation[0].name, "") != "" &&
        core::try(filter.metric_transformation[0].value, "") == "1" &&
        core::try(filter.metric_transformation[0].default_value, "") == "0"
@@ -113,7 +113,7 @@ resource_policy "aws_cloudwatch_log_metric_filter" "cloudwatch-unauthorised-api-
     is_compliant = core::length([
       for event in local.unauthorized_api_calls_required_events : event
       if core::try(core::contains_substring(local.pattern, event), false)
-    ]) == core::length(local.unauthorized_api_calls_required_events) && local.transformation_namespace == input.cloudwatch-unauthorised-api-alarm-metric-namespace && local.transformation_name != "" && local.transformation_value == "1" && local.transformation_default == "0"
+    ]) == core::length(local.unauthorized_api_calls_required_events) && local.transformation_namespace == input.unauthorised_api_metric_namespace && local.transformation_name != "" && local.transformation_value == "1" && local.transformation_default == "0"
   }
 
   enforce {

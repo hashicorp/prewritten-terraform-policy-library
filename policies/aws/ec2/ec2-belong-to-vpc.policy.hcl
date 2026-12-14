@@ -16,7 +16,7 @@ input "ec2-belong-to-vpc-enforcement-level" {
   default = "advisory"
 }
 
-input "ec2-belong-to-vpc-vpc_id" {
+input "vpc_id" {
   type        = string
   default     = ""
   description = "Optional VPC ID. When set, instances using subnet_id must reference a subnet belonging to this VPC. Empty string (default) accepts any VPC."
@@ -24,7 +24,7 @@ input "ec2-belong-to-vpc-vpc_id" {
 
 resource_policy "aws_instance" "belongs_to_vpc" {
   locals {
-    vpc_id_param = input.ec2-belong-to-vpc-vpc_id
+    vpc_id_param = input.vpc_id
 
     subnet_id_raw = core::try(attrs.subnet_id, null)
     has_subnet_id = local.subnet_id_raw != null && local.subnet_id_raw != ""

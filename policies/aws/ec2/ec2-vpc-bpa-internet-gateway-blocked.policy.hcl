@@ -15,7 +15,7 @@ input "ec2-vpc-bpa-internet-gateway-blocked-enforcement-level" {
   default = "advisory"
 }
 
-input "vpcBpaInternetGatewayBlockMode" {
+input "vpc_bpa_internet_gateway_block_mode" {
     type = string
     default = ""
 }
@@ -29,17 +29,17 @@ resource_policy "aws_vpc_block_public_access_options" "ec2_172_vpc_bpa_igw_block
         # List of allowed modes
         allowed_modes = ["block-bidirectional", "block-ingress"]
 
-        has_target_mode_input = input.vpcBpaInternetGatewayBlockMode != ""
-        valid_target_mode_input = !local.has_target_mode_input || core::contains(local.allowed_modes, input.vpcBpaInternetGatewayBlockMode)
+        has_target_mode_input = input.vpc_bpa_internet_gateway_block_mode != ""
+        valid_target_mode_input = !local.has_target_mode_input || core::contains(local.allowed_modes, input.vpc_bpa_internet_gateway_block_mode)
         
         # Check if mode is compliant
         is_compliant = core::contains(local.allowed_modes, local.igw_block_mode)
-        matches_target_mode = !local.has_target_mode_input || local.igw_block_mode == input.vpcBpaInternetGatewayBlockMode
+        matches_target_mode = !local.has_target_mode_input || local.igw_block_mode == input.vpc_bpa_internet_gateway_block_mode
     }
 
     enforce {
         condition = local.valid_target_mode_input
-        error_message = "input.vpcBpaInternetGatewayBlockMode must be one of 'block-bidirectional' or 'block-ingress' when provided. Current value: '${input.vpcBpaInternetGatewayBlockMode}'. Leave it empty to accept either compliant mode."
+        error_message = "input.vpc_bpa_internet_gateway_block_mode must be one of 'block-bidirectional' or 'block-ingress' when provided. Current value: '${input.vpc_bpa_internet_gateway_block_mode}'. Leave it empty to accept either compliant mode."
     }
 
     enforce {
@@ -49,6 +49,6 @@ resource_policy "aws_vpc_block_public_access_options" "ec2_172_vpc_bpa_igw_block
 
     enforce {
         condition = local.matches_target_mode
-        error_message = "VPC Block Public Access settings must have InternetGatewayBlockMode set to '${input.vpcBpaInternetGatewayBlockMode}' when input.vpcBpaInternetGatewayBlockMode is provided"
+        error_message = "VPC Block Public Access settings must have InternetGatewayBlockMode set to '${input.vpc_bpa_internet_gateway_block_mode}' when input.vpc_bpa_internet_gateway_block_mode is provided"
     }
 }

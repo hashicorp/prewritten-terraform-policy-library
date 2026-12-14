@@ -16,7 +16,7 @@ input "cloudwatch-mfa-signin-alarm-enforcement-level" {
   default = "advisory"
 }
 
-input "cloudwatch-mfa-signin-alarm-metric-namespace" {
+input "mfa_signin_metric_namespace" {
   type    = string
   default = "LogMetrics"
 }
@@ -39,7 +39,7 @@ locals {
       for event in local.management_console_signin_without_mfa_required_events : event
       if core::try(core::contains_substring(filter.pattern, event), false)
     ]) == core::length(local.management_console_signin_without_mfa_required_events) &&
-       core::try(filter.metric_transformation[0].namespace, "") == input.cloudwatch-mfa-signin-alarm-metric-namespace &&
+       core::try(filter.metric_transformation[0].namespace, "") == input.mfa_signin_metric_namespace &&
        core::try(filter.metric_transformation[0].name, "") != "" &&
        core::try(filter.metric_transformation[0].value, "") == "1" &&
        core::try(filter.metric_transformation[0].default_value, "") == "0"
@@ -113,7 +113,7 @@ resource_policy "aws_cloudwatch_log_metric_filter" "cloudwatch-mfa-signin-alarm"
     is_compliant = core::length([
       for event in local.management_console_signin_without_mfa_required_events : event
       if core::try(core::contains_substring(local.pattern, event), false)
-    ]) == core::length(local.management_console_signin_without_mfa_required_events) && local.transformation_namespace == input.cloudwatch-mfa-signin-alarm-metric-namespace && local.transformation_name != "" && local.transformation_value == "1" && local.transformation_default == "0"
+    ]) == core::length(local.management_console_signin_without_mfa_required_events) && local.transformation_namespace == input.mfa_signin_metric_namespace && local.transformation_name != "" && local.transformation_value == "1" && local.transformation_default == "0"
   }
 
   enforce {

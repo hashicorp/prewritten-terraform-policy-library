@@ -16,7 +16,7 @@ input "backup-recovery-point-manual-deletion-disabled-enforcement-level" {
   default = "advisory"
 }
 
-input "backup-recovery-point-manual-deletion-disabled-excluded_principal_arns" {
+input "excluded_principal_arns" {
   type    = list(string)
   default = []
 }
@@ -62,7 +62,7 @@ resource_policy "aws_backup_vault" "backup_recovery_point_manual_deletion_disabl
     ]
 
     deny_all_principals_excluded = [for plist in local.deny_principals :
-      core::length(plist) > 0 && core::length([for p in plist : p if core::contains(input.backup-recovery-point-manual-deletion-disabled-excluded_principal_arns, p)]) == core::length(plist)
+      core::length(plist) > 0 && core::length([for p in plist : p if core::contains(input.excluded_principal_arns, p)]) == core::length(plist)
     ]
 
     deny_compliant = [for i in core::range(local.deny_count) :

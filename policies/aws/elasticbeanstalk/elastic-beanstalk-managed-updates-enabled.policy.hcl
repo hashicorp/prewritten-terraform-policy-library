@@ -16,7 +16,7 @@ input "elastic-beanstalk-managed-updates-enabled-enforcement-level" {
   default = "advisory"
 }
 
-input "UpdateLevel" {
+input "update_level" {
     type = string
     default = ""
 }
@@ -54,9 +54,9 @@ resource_policy "aws_elastic_beanstalk_environment" "managed_updates_enabled" {
         # Get the configured update level (if any)
         update_level = core::length(local.update_level_settings) > 0 ? local.update_level_settings[0].value : ""
 
-        update_level_configured = input.UpdateLevel != ""
-        update_level_allowed = !local.update_level_configured || core::contains(["minor", "patch"], input.UpdateLevel)
-        update_level_matches = !local.update_level_configured || local.update_level == input.UpdateLevel
+        update_level_configured = input.update_level != ""
+        update_level_allowed = !local.update_level_configured || core::contains(["minor", "patch"], input.update_level)
+        update_level_matches = !local.update_level_configured || local.update_level == input.update_level
     }
 
     enforce {
@@ -66,11 +66,11 @@ resource_policy "aws_elastic_beanstalk_environment" "managed_updates_enabled" {
 
     enforce {
         condition = local.update_level_allowed
-        error_message = "Elastic Beanstalk managed updates input UpdateLevel must be either 'minor' or 'patch' when configured. Current input value: '${input.UpdateLevel}'."
+        error_message = "Elastic Beanstalk managed updates input update_level must be either 'minor' or 'patch' when configured. Current input value: '${input.update_level}'."
     }
 
     enforce {
         condition = local.update_level_matches
-        error_message = "Elastic Beanstalk environment '${local.env_name}' must set UpdateLevel = '${input.UpdateLevel}' in the 'aws:elasticbeanstalk:managedactions:platformupdate' namespace when the input is configured. Current value: '${local.update_level}'"
+        error_message = "Elastic Beanstalk environment '${local.env_name}' must set update_level = '${input.update_level}' in the 'aws:elasticbeanstalk:managedactions:platformupdate' namespace when the input is configured. Current value: '${local.update_level}'"
     }
 }

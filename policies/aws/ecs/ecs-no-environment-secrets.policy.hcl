@@ -17,8 +17,8 @@ input "ecs-no-environment-secrets-enforcement-level" {
 }
 
 input "secret_keys" {
-    type = string
-    default = "AWS_ACCESS_KEY_ID,AWS_SECRET_ACCESS_KEY,ECS_ENGINE_AUTH_DATA"
+    type = list(string)
+    default = ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "ECS_ENGINE_AUTH_DATA"]
 }
 
 resource_policy "aws_ecs_task_definition" "no_environment_secrets" {
@@ -29,7 +29,7 @@ resource_policy "aws_ecs_task_definition" "no_environment_secrets" {
     locals {
         containers = core::jsondecode(attrs.container_definitions)
         
-        prohibited_vars = core::split(",", input.secret_keys)
+        prohibited_vars = input.secret_keys
         
         violations = [
             for container in local.containers :

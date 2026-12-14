@@ -16,13 +16,13 @@ input "iam-managed-policy-should-be-attached-to-role-enforcement-level" {
   default = "advisory"
 }
 
-input "iam-managed-policy-should-be-attached-to-role-managed_policy_arns" {
+input "managed_policy_arns" {
   type    = list(string)
   default = []
 }
 
 resource_policy "aws_iam_role" "managed_policy_should_be_attached" {
-  filter = core::length(input.iam-managed-policy-should-be-attached-to-role-managed_policy_arns) > 0
+  filter = core::length(input.managed_policy_arns) > 0
 
   locals {
     role_name = core::try(attrs.name, "")
@@ -42,7 +42,7 @@ resource_policy "aws_iam_role" "managed_policy_should_be_attached" {
     )
 
     missing_policies = [
-      for required_arn in input.iam-managed-policy-should-be-attached-to-role-managed_policy_arns :
+      for required_arn in input.managed_policy_arns :
       required_arn if !core::contains(local.attached_policy_arns, required_arn)
     ]
   }

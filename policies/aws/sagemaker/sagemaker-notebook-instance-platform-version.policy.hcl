@@ -17,8 +17,8 @@ input "sagemaker-notebook-instance-platform-version-enforcement-level" {
 }
 
 input "supported_platform_identifier_versions" {
-    type = string
-    default = "notebook-al2-v3"
+    type = list(string)
+    default = ["notebook-al2-v3"]
 }
 
 resource_policy "aws_sagemaker_notebook_instance" "supported_platform" {
@@ -33,7 +33,7 @@ resource_policy "aws_sagemaker_notebook_instance" "supported_platform" {
         is_deprecated = core::contains(local.deprecated_platforms, local.platform_identifier)
         
         # The only supported platform per AWS Config rule
-        supported_platforms = core::split(",", input.supported_platform_identifier_versions)
+        supported_platforms = input.supported_platform_identifier_versions
         
         # Check if platform is the supported version
         is_supported = core::contains(local.supported_platforms, local.platform_identifier)

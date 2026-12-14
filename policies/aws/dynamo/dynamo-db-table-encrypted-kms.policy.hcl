@@ -16,7 +16,7 @@ input "dynamo-db-table-encrypted-kms-enforcement-level" {
   default = "advisory"
 }
 
-input "dynamo-db-table-encrypted-kms-kms_key_arns" {
+input "kms_key_arns" {
   type    = list(string)
   default = []
 }
@@ -33,7 +33,7 @@ resource_policy "aws_dynamodb_table" "dynamo_db_table_encrypted_kms" {
     kms_key_raw = local.has_sse ? core::try(local.sse_list[0].kms_key_arn, null) : null
     kms_key_arn = local.kms_key_raw == null ? "" : local.kms_key_raw
 
-    allowed_keys         = input.dynamo-db-table-encrypted-kms-kms_key_arns
+    allowed_keys         = input.kms_key_arns
     has_allowed_keys     = core::length(local.allowed_keys) > 0
     allowed_keys_display = core::join(", ", local.allowed_keys)
 

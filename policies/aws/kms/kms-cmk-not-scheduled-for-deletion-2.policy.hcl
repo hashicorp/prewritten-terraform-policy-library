@@ -16,7 +16,7 @@ input "kms-cmk-not-scheduled-for-deletion-2-enforcement-level" {
   default = "advisory"
 }
 
-input "minimumDeletionWindowInDays" {
+input "min_deletion_window_in_days" {
     type = number
     default = 30
 }
@@ -24,11 +24,11 @@ input "minimumDeletionWindowInDays" {
 resource_policy "aws_kms_key" "kms_deletion_window" {
     enforcement_level = input.kms-cmk-not-scheduled-for-deletion-2-enforcement-level
     locals {
-        valid_input = input.minimumDeletionWindowInDays >= 7 && input.minimumDeletionWindowInDays <= 30
+        valid_input = input.min_deletion_window_in_days >= 7 && input.min_deletion_window_in_days <= 30
     }
 
     enforce {
-        condition     = local.valid_input && core::try(attrs.deletion_window_in_days, 30) >= input.minimumDeletionWindowInDays
+        condition     = local.valid_input && core::try(attrs.deletion_window_in_days, 30) >= input.min_deletion_window_in_days
         error_message = "KMS key has a 'deletion_window_in_days' below the required minimum (must be between 7 and 30 days, inclusive). A longer waiting period reduces the risk of unintended key deletion (and unrecoverable data loss). Set 'deletion_window_in_days' to at least the required minimum (max 30)"
     }
 }

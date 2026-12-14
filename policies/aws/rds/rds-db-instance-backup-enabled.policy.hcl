@@ -16,7 +16,7 @@ input "rds-db-instance-backup-enabled-enforcement-level" {
   default = "advisory"
 }
 
-input "min_backup_retention" {
+input "instance_min_backup_retention_period" {
     type = number
     default = 7
 }
@@ -25,11 +25,11 @@ resource_policy "aws_db_instance" "backup_enabled" {
     enforcement_level = input.rds-db-instance-backup-enabled-enforcement-level
     locals {
         backup_period = core::try(attrs.backup_retention_period, 0)
-        is_valid_input = input.min_backup_retention >= 7 && input.min_backup_retention <= 35
+        is_valid_input = input.instance_min_backup_retention_period >= 7 && input.instance_min_backup_retention_period <= 35
     }
 
     enforce {
-        condition = local.backup_period != 0 && local.is_valid_input && local.backup_period >= input.min_backup_retention
+        condition = local.backup_period != 0 && local.is_valid_input && local.backup_period >= input.instance_min_backup_retention_period
         error_message = "RDS instances should have automatic backups enabled"
     }
 }

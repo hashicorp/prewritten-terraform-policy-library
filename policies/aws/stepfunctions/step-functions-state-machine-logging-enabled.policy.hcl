@@ -16,14 +16,14 @@ input "step-functions-state-machine-logging-enabled-enforcement-level" {
   default = "advisory"
 }
 
-input "logLevel" {
+input "log_level" {
     type = string
     default = ""
 }
 
-input "cloudWatchLogGroupArns" {
-    type = string
-    default = ""
+input "cloudwatch_log_group_arns" {
+    type = list(string)
+    default = []
 }
 
 resource_policy "aws_sfn_state_machine" "logging_enabled" {
@@ -45,13 +45,13 @@ resource_policy "aws_sfn_state_machine" "logging_enabled" {
 
         # Valid logging levels (excluding OFF)
         valid_levels = ["ALL", "ERROR", "FATAL"]
-        has_log_level_input = input.logLevel != ""
-        valid_log_level_input = !local.has_log_level_input || core::contains(local.valid_levels, input.logLevel)
+        has_log_level_input = input.log_level != ""
+        valid_log_level_input = !local.has_log_level_input || core::contains(local.valid_levels, input.log_level)
 
         # Check if logging level is valid (not OFF)
         has_valid_level = local.has_logging_config && core::contains(local.valid_levels, local.log_level)
 
-        required_level_rank = input.logLevel == "ALL" ? 3 : (input.logLevel == "ERROR" ? 2 : (input.logLevel == "FATAL" ? 1 : 0))
+        required_level_rank = input.log_level == "ALL" ? 3 : (input.log_level == "ERROR" ? 2 : (input.log_level == "FATAL" ? 1 : 0))
         actual_level_rank = local.log_level == "ALL" ? 3 : (local.log_level == "ERROR" ? 2 : (local.log_level == "FATAL" ? 1 : 0))
         meets_required_level = !local.has_log_level_input || local.actual_level_rank >= local.required_level_rank
 
@@ -66,16 +66,15 @@ resource_policy "aws_sfn_state_machine" "logging_enabled" {
         log_destination_base = core::length(local.log_destination_suffix_parts) > 0 ? local.log_destination_suffix_parts[0] : local.log_destination
 
         # Optional allowed CloudWatch log group ARNs (CSV)
-        has_log_group_arns_input = input.cloudWatchLogGroupArns != ""
-        allowed_log_group_arns_raw = local.has_log_group_arns_input ? core::split(",", input.cloudWatchLogGroupArns) : []
-        allowed_log_group_arns = [for a in local.allowed_log_group_arns_raw : core::trimspace(a)]
+        has_log_group_arns_input = core::length(input.cloudwatch_log_group_arns) > 0
+        allowed_log_group_arns = input.cloudwatch_log_group_arns
         allowed_log_group_arns_base = [for a in local.allowed_log_group_arns : (core::length(core::split(":*", a)) > 0 ? core::split(":*", a)[0] : a)]
         matches_allowed_log_group = !local.has_log_group_arns_input || core::contains(local.allowed_log_group_arns_base, local.log_destination_base)
     }
 
     enforce {
         condition = local.valid_log_level_input
-        error_message = "input.logLevel must be one of 'ALL', 'ERROR', or 'FATAL' when provided. Current value: '${input.logLevel}'. Leave it empty to accept any enabled logging level."
+        error_message = "input.log_level must be one of 'ALL', 'ERROR', or 'FATAL' when provided. Current value: '${input.log_level}'. Leave it empty to accept any enabled logging level."
     }
 
     # Enforce: Logging level must be set to ALL, ERROR, or FATAL
@@ -84,11 +83,11 @@ resource_policy "aws_sfn_state_machine" "logging_enabled" {
         error_message = "Step Functions state machine must have logging enabled with level set to ALL, ERROR, or FATAL. Current level: '${local.log_level}'"
     }
 
-    # Enforce: When input.logLevel is provided, the state machine's level must meet
+    # Enforce: When input.log_level is provided, the state machine's level must meet
     # or exceed that minimum verbosity (e.g. input=ERROR accepts ERROR and ALL).
     enforce {
         condition = local.meets_required_level
-        error_message = "Step Functions state machine logging level must be at least '${input.logLevel}' when input.logLevel is provided. Current level: '${local.log_level}'. Verbosity order: ALL > ERROR > FATAL"
+        error_message = "Step Functions state machine logging level must be at least '${input.log_level}' when input.log_level is provided. Current level: '${local.log_level}'. Verbosity order: ALL > ERROR > FATAL"
     }
 
     # Enforce: Log destination must be specified
@@ -103,9 +102,9 @@ resource_policy "aws_sfn_state_machine" "logging_enabled" {
         error_message = "Step Functions state machine logging_configuration.log_destination must be a CloudWatch log group ARN ending with ':*'."
     }
 
-    # Enforce: when input.cloudWatchLogGroupArns is provided, log_destination must match one of them
+    # Enforce: when input.cloudwatch_log_group_arns is provided, log_destination must match one of them
     enforce {
         condition = local.matches_allowed_log_group
-        error_message = "Step Functions state machine logging_configuration.log_destination ('${local.log_destination}') does not match any of the allowed CloudWatch log group ARNs in input.cloudWatchLogGroupArns ('${input.cloudWatchLogGroupArns}')"
+        error_message = "Step Functions state machine logging_configuration.log_destination ('${local.log_destination}') does not match any of the allowed CloudWatch log group ARNs in input.cloudwatch_log_group_arns ('${core::join(",", input.cloudwatch_log_group_arns)}')"
     }
 }

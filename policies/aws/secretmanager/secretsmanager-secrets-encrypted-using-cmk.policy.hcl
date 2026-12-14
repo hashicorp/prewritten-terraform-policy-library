@@ -16,7 +16,7 @@ input "secretsmanager-secrets-encrypted-using-cmk-enforcement-level" {
   default = "advisory"
 }
 
-input "secretsmanager-secrets-encrypted-using-cmk-allowed_kms_key_arns" {
+input "kms_key_arns" {
   type    = list(string)
   default = []
 }
@@ -30,7 +30,7 @@ resource_policy "aws_secretsmanager_secret" "secretsmanager_secrets_encrypted_us
 
     is_aws_managed_key = local.kms_key_id == "alias/aws/secretsmanager" || local.kms_key_id == "aws/secretsmanager" || core::startswith(local.kms_key_id, "alias/aws/secretsmanager")
 
-    allowed_arns  = input.secretsmanager-secrets-encrypted-using-cmk-allowed_kms_key_arns
+    allowed_arns  = input.kms_key_arns
     has_allowlist = core::length(local.allowed_arns) > 0
 
     matched_allowed_arns = [for arn in local.allowed_arns : arn
@@ -53,6 +53,6 @@ resource_policy "aws_secretsmanager_secret" "secretsmanager_secrets_encrypted_us
 
   enforce {
     condition     = local.is_allowed_key
-    error_message = "Secrets Manager secret is using KMS key '${local.kms_key_id}' which is not in the allowed list of KMS key ARNs (input.secretsmanager-secrets-encrypted-using-cmk-allowed_kms_key_arns)."
+    error_message = "Secrets Manager secret is using KMS key '${local.kms_key_id}' which is not in the allowed list of KMS key ARNs (input.kms_key_arns)."
   }
 }

@@ -188,7 +188,7 @@ resource "aws_security_group" "fail_multiple_rules_with_violation" {
   }
 }
 
-# FAIL: Security group allowing 0.0.0.0/0 on UDP port 53 with no authorizedUdpPorts configured
+# FAIL: Security group allowing 0.0.0.0/0 on UDP port 53 with no authorized_udp_ports configured
 resource "aws_security_group" "fail_udp_53_by_default" {
   expect_failure = true
   attrs = {
@@ -309,7 +309,7 @@ resource "aws_vpc_security_group_ingress_rule" "fail_ingress_rule_all_protocols"
   }
 }
 
-# FAIL: Ingress rule allowing 0.0.0.0/0 on UDP port 53 with no authorizedUdpPorts configured
+# FAIL: Ingress rule allowing 0.0.0.0/0 on UDP port 53 with no authorized_udp_ports configured
 resource "aws_vpc_security_group_ingress_rule" "fail_ingress_rule_udp_53_by_default" {
   expect_failure = true
   attrs = {

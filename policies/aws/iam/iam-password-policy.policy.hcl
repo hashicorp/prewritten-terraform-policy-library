@@ -16,37 +16,37 @@ input "iam-password-policy-enforcement-level" {
   default = "advisory"
 }
 
-input "RequireUppercaseCharacters" {
-    type = string
-    default = "true"
+input "require_uppercase" {
+    type = bool
+    default = true
 }
 
-input "RequireLowercaseCharacters" {
-    type = string
-    default = "true"
+input "require_lowercase" {
+    type = bool
+    default = true
 }
 
-input "RequireSymbols" {
-    type = string
-    default = "true"
+input "require_symbols" {
+    type = bool
+    default = true
 }
 
-input "RequireNumbers" {
-    type = string
-    default = "true"
+input "require_numbers" {
+    type = bool
+    default = true
 }
 
-input "MinimumPasswordLength" {
+input "min_password_length" {
     type = number
     default = 8
 }
 
-input "PasswordReusePrevention" {
+input "password_reuse_prevention" {
     type = number
     default = 0
 }
 
-input "MaxPasswordAge" {
+input "max_password_age" {
     type = number
     default = 0
 }
@@ -56,10 +56,10 @@ resource_policy "aws_iam_account_password_policy" "iam7_password_policy" {
     locals {
         account_name = "AWS account password policy"
 
-        required_uppercase = input.RequireUppercaseCharacters == "true"
-        required_lowercase = input.RequireLowercaseCharacters == "true"
-        required_symbols = input.RequireSymbols == "true"
-        required_numbers = input.RequireNumbers == "true"
+        required_uppercase = input.require_uppercase
+        required_lowercase = input.require_lowercase
+        required_symbols = input.require_symbols
+        required_numbers = input.require_numbers
 
         require_uppercase = core::try(attrs.require_uppercase_characters, false)
         require_lowercase = core::try(attrs.require_lowercase_characters, false)
@@ -74,16 +74,16 @@ resource_policy "aws_iam_account_password_policy" "iam7_password_policy" {
         has_lowercase = !local.required_lowercase || local.require_lowercase
         has_symbols   = !local.required_symbols   || local.require_symbols
         has_numbers   = !local.required_numbers   || local.require_numbers
-        has_min_length = local.min_password_length >= input.MinimumPasswordLength
+        has_min_length = local.min_password_length >= input.min_password_length
 
         # Bake in IAM.7 defaults so optional enforces fire even when inputs
         # are left at their tfpolicy defaults (no operator opt-in required).
         # AWS recommends password_reuse_prevention >= 24; we use the input when
         # set, otherwise the minimum of 1 (so any reuse-prevention configuration counts).
-        required_reuse_prevention = input.PasswordReusePrevention > 0 ? input.PasswordReusePrevention : 1
+        required_reuse_prevention = input.password_reuse_prevention > 0 ? input.password_reuse_prevention : 1
         # AWS recommends max_password_age <= 90 days; use the input when set,
         # otherwise default to 90.
-        max_password_age_required = input.MaxPasswordAge > 0 ? input.MaxPasswordAge : 90
+        max_password_age_required = input.max_password_age > 0 ? input.max_password_age : 90
 
         password_reuse_ok   = local.password_reuse_prevention >= local.required_reuse_prevention
         max_password_age_ok = local.max_password_age > 0 && local.max_password_age <= local.max_password_age_required

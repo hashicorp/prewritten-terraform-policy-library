@@ -81,7 +81,7 @@ resource "aws_lb_target_group_attachment" "alb_attachment_b" {
   }
 }
 
-# Pass Case 2: NLB with targets in 3 AZs and minAvailabilityZones set to 3
+# Pass Case 2: NLB with targets in 3 AZs and elbv2_min_availability_zones set to 3
 resource "aws_lb" "nlb_compliant" {
   attrs = {
     arn                = "arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/net/my-nlb/123"

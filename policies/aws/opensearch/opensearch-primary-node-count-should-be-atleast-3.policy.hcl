@@ -16,7 +16,7 @@ input "opensearch-primary-node-count-should-be-atleast-3-enforcement-level" {
   default = "advisory"
 }
 
-input "dedicated_master_count_param" {
+input "dedicated_master_count" {
   type    = number
   default = 3
 }
@@ -30,7 +30,7 @@ resource_policy "aws_opensearch_domain" "opensearch_primary_node_count_should_be
     master_count       = local.master_count_raw != null ? local.master_count_raw : 0
     master_enabled_raw = local.has_config ? core::try(local.cluster_config[0].dedicated_master_enabled, null) : null
     master_enabled     = local.master_enabled_raw != null ? local.master_enabled_raw : false
-    is_compliant       = local.master_enabled == true && local.master_count >= input.dedicated_master_count_param
+    is_compliant       = local.master_enabled == true && local.master_count >= input.dedicated_master_count
   }
 
   enforcement_level = input.opensearch-primary-node-count-should-be-atleast-3-enforcement-level

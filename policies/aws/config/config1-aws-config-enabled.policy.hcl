@@ -16,7 +16,7 @@ input "config1-aws-config-enabled-enforcement-level" {
   default = "advisory"
 }
 
-input "includeConfigServiceLinkedRoleCheck" {
+input "include_config_service_linked_role_check" {
   type    = bool
   default = true
 }
@@ -45,8 +45,8 @@ resource_policy "aws_config_configuration_recorder" "recorder_configuration" {
   }
 
   enforce {
-    condition     = !input.includeConfigServiceLinkedRoleCheck || local.uses_service_linked_role
-    error_message = "Configuration recorder must use the AWS Config service-linked role (role_arn must match '/aws-service-role/config.amazonaws.com/AWSServiceRoleForConfig'). Set input.includeConfigServiceLinkedRoleCheck=false to skip this check"
+    condition     = !input.include_config_service_linked_role_check || local.uses_service_linked_role
+    error_message = "Configuration recorder must use the AWS Config service-linked role (role_arn must match '/aws-service-role/config.amazonaws.com/AWSServiceRoleForConfig'). Set input.include_config_service_linked_role_check=false to skip this check"
   }
 }
 

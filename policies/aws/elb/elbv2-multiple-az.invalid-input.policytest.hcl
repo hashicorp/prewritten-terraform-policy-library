@@ -8,10 +8,10 @@ policytest {
 }
 
 inputs  {
-    minAvailabilityZones = "1"
+    elbv2_min_availability_zones = 1
   }
 
-# Fail Case: invalid minAvailabilityZones input (below valid range of 2)
+# Fail Case: invalid elbv2_min_availability_zones input (below valid range of 2)
 resource "aws_lb" "lb_invalid_input" {
   expect_failure = true
   attrs = {

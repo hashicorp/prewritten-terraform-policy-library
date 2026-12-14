@@ -7,7 +7,7 @@ policytest {
 }
 
 inputs  {
-  minAvailabilityZones = "3"
+  elbv2_min_availability_zones = 3
 }
 
 # Shared subnets (3 distinct AZs)

@@ -16,7 +16,7 @@ input "ec2-no-public-route-to-igw-enforcement-level" {
   default = "advisory"
 }
 
-input "ec2-no-public-route-to-igw-allowed_route_table_ids" {
+input "allowed_route_table_ids" {
   type    = list(string)
   default = []
 }
@@ -27,7 +27,7 @@ resource_policy "aws_route_table" "no_public_route_to_igw" {
     routes     = local.routes_raw != null ? local.routes_raw : []
 
     route_table_id = core::try(attrs.id, "")
-    is_allowed     = core::length(input.ec2-no-public-route-to-igw-allowed_route_table_ids) == 0 ? false : core::contains(input.ec2-no-public-route-to-igw-allowed_route_table_ids, local.route_table_id)
+    is_allowed     = core::length(input.allowed_route_table_ids) == 0 ? false : core::contains(input.allowed_route_table_ids, local.route_table_id)
 
     normalized_routes = [for r in local.routes : {
       gateway_id      = core::try(r.gateway_id, null) != null ? core::try(r.gateway_id, null) : ""
@@ -53,7 +53,7 @@ resource_policy "aws_route_table" "no_public_route_to_igw" {
 resource_policy "aws_route" "no_public_route_to_igw" {
   locals {
     route_table_id      = core::try(attrs.route_table_id, null) != null ? attrs.route_table_id : ""
-    is_allowed          = core::length(input.ec2-no-public-route-to-igw-allowed_route_table_ids) == 0 ? false : core::contains(input.ec2-no-public-route-to-igw-allowed_route_table_ids, local.route_table_id)
+    is_allowed          = core::length(input.allowed_route_table_ids) == 0 ? false : core::contains(input.allowed_route_table_ids, local.route_table_id)
     gateway_id          = core::try(attrs.gateway_id, null) != null ? attrs.gateway_id : ""
     cidr_block          = core::try(attrs.destination_cidr_block, null) != null ? attrs.destination_cidr_block : ""
     ipv6_cidr_block     = core::try(attrs.destination_ipv6_cidr_block, null) != null ? attrs.destination_ipv6_cidr_block : ""

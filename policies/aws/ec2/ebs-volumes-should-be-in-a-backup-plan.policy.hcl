@@ -17,7 +17,7 @@ input "ebs-volumes-should-be-in-a-backup-plan-enforcement-level" {
 }
 
 # When enabled, also require Vault Lock on the vaults used by matching backup plans.
-input "ebsBackupVaultLockCheck" {
+input "backup_vault_lock_check" {
   type    = bool
   default = false
 }
@@ -115,7 +115,7 @@ resource_policy "aws_ebs_volume" "ebs_volumes_should_be_in_a_backup_plan" {
   }
 
   enforce {
-    condition     = !input.ebsBackupVaultLockCheck || !local.is_in_backup || local.all_vaults_locked
+    condition     = !input.backup_vault_lock_check || !local.is_in_backup || local.all_vaults_locked
     error_message = "EBS volumes are protected by backup plan(s) whose vault(s) do not have Vault Lock enabled. Configure aws_backup_vault_lock_configuration for each associated vault when backupVaultLockCheck is true."
   }
 }

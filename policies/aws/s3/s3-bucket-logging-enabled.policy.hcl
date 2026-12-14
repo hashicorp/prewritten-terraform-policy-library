@@ -16,12 +16,12 @@ input "s3-bucket-logging-enabled-enforcement-level" {
   default = "advisory"
 }
 
-input "targetBucket" {
+input "target_bucket" {
   type    = string
   default = ""
 }
 
-input "loggingTargetPrefix" {
+input "logging_target_prefix" {
   type    = string
   default = ""
 }
@@ -41,11 +41,11 @@ resource_policy "aws_s3_bucket" "server_access_logging_enabled" {
     target_bucket = core::try(local.logging.target_bucket, "")
     target_prefix = core::try(local.logging.target_prefix, "")
 
-    has_target_bucket_input = input.targetBucket != ""
-    has_target_prefix_input = input.loggingTargetPrefix != ""
+    has_target_bucket_input = input.target_bucket != ""
+    has_target_prefix_input = input.logging_target_prefix != ""
 
-    matches_target_bucket = !local.has_target_bucket_input || local.target_bucket == input.targetBucket
-    matches_target_prefix = !local.has_target_prefix_input || local.target_prefix == input.loggingTargetPrefix
+    matches_target_bucket = !local.has_target_bucket_input || local.target_bucket == input.target_bucket
+    matches_target_prefix = !local.has_target_prefix_input || local.target_prefix == input.logging_target_prefix
   }
 
   enforce {
@@ -55,11 +55,11 @@ resource_policy "aws_s3_bucket" "server_access_logging_enabled" {
 
   enforce {
     condition     = local.matches_target_bucket
-    error_message = "S3 bucket '${local.bucket_name}' logging target_bucket '${local.target_bucket}' does not match the required value '${input.targetBucket}' set via input.targetBucket"
+    error_message = "S3 bucket '${local.bucket_name}' logging target_bucket '${local.target_bucket}' does not match the required value '${input.target_bucket}' set via input.target_bucket"
   }
 
   enforce {
     condition     = local.matches_target_prefix
-    error_message = "S3 bucket '${local.bucket_name}' logging target_prefix '${local.target_prefix}' does not match the required value '${input.loggingTargetPrefix}' set via input.loggingTargetPrefix"
+    error_message = "S3 bucket '${local.bucket_name}' logging target_prefix '${local.target_prefix}' does not match the required value '${input.logging_target_prefix}' set via input.logging_target_prefix"
   }
 }

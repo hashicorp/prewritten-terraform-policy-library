@@ -16,9 +16,9 @@ input "elasticsearch-audit-logging-enabled-enforcement-level" {
   default = "advisory"
 }
 
-input "cloudwatch_log_group_arn_list" {
-    type = string
-    default = ""
+input "cloudwatch_log_group_arns" {
+    type = list(string)
+    default = []
 }
 
 resource_policy "aws_elasticsearch_domain" "audit_logging_enabled" {
@@ -26,7 +26,7 @@ resource_policy "aws_elasticsearch_domain" "audit_logging_enabled" {
     filter = attrs.log_publishing_options != null && core::length(attrs.log_publishing_options) > 0
 
     locals {
-        inputs = input.cloudwatch_log_group_arn_list != "" ? core::split(",", input.cloudwatch_log_group_arn_list) : []
+        inputs = input.cloudwatch_log_group_arns
 
         audit_log_configs = [
             for config in core::try(attrs.log_publishing_options, []) : config

@@ -36,7 +36,7 @@ resource "aws_secretsmanager_secret" "no_rotation_secret" {
   }
 }
 
-# Test 3: PASS - Secret with rotation at 120 days when no maximumAllowedRotationFrequency input is provided
+# Test 3: PASS - Secret with rotation at 120 days when no max_allowed_rotation_frequency input is provided
 resource "aws_secretsmanager_secret" "threshold_secret" {
   attrs = {
     arn  = "arn:aws:secretsmanager:us-east-1:123456789012:secret:threshold"

@@ -11,7 +11,7 @@ policy {
   }
 }
 
-input "ecrKmsKeyArns" {
+input "kms_key_arns" {
   type    = list(string)
   default = []
 }
@@ -32,10 +32,10 @@ resource_policy "aws_ecr_repository" "encrypted_with_customer_managed_kms_key" {
     has_kms_key     = local.kms_key_raw != null && local.kms_key_raw != ""
     is_aws_managed_alias = local.has_kms_key ? core::length(core::regexall("^alias/aws/", core::lower(local.kms_key_raw))) > 0 : false
     is_allowed_key = (
-      core::length(input.ecrKmsKeyArns) == 0
+      core::length(input.kms_key_arns) == 0
       ? true
       : local.has_kms_key
-      ? core::contains(input.ecrKmsKeyArns, local.kms_key_raw)
+      ? core::contains(input.kms_key_arns, local.kms_key_raw)
       : false
     )
     is_compliant = local.has_enc && local.is_kms && local.has_kms_key && !local.is_aws_managed_alias && local.is_allowed_key
@@ -44,6 +44,6 @@ resource_policy "aws_ecr_repository" "encrypted_with_customer_managed_kms_key" {
   enforcement_level = input.ecr-repositories-should-be-encrypted-with-customer-managed-aws-kms-keys-enforcement-level
   enforce {
     condition     = local.is_compliant
-    error_message = "ECR repositories must use a customer-managed KMS or KMS_DSSE key. When configured, the key must be listed in the ecrKmsKeyArns allowlist."
+    error_message = "ECR repositories must use a customer-managed KMS or KMS_DSSE key. When configured, the key must be listed in the kms_key_arns allowlist."
   }
 }

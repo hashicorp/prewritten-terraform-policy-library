@@ -16,34 +16,10 @@ input "ec2-restricted-common-ports-enforcement-level" {
   default = "advisory"
 }
 
-input "blocked_port1" {
-    type = number
-    default = 20
-    description = "Blocked TCP port number. The default of 20 corresponds to File Transfer Protocol (FTP) Data Transfer."
-}
-
-input "blocked_port2" {
-    type = number
-    default = 21
-    description = "Blocked TCP port number. The default of 21 corresponds to File Transfer Protocol (FTP) Command Control."
-}
-
-input "blocked_port3" {
-    type = number
-    default = 3389
-    description = "Blocked TCP port number. The default of 3389 corresponds to Remote Desktop Protocol (RDP)."
-}
-
-input "blocked_port4" {
-    type = number
-    default = 3306
-    description = "Blocked TCP port number. The default of 3306 corresponds to MySQL protocol."
-}
-
-input "blocked_port5" {
-    type = number
-    default = 4333
-    description = "Blocked TCP port number. Used for a specific port relevant for your environment."
+input "blocked_ports" {
+    type = list(number)
+    default = [20, 21, 3389, 3306, 4333]
+    description = "Blocked TCP port numbers, checked in addition to the built-in list of high-risk ports. The defaults correspond to FTP data (20), FTP control (21), RDP (3389), MySQL (3306) and a port relevant for your environment (4333)."
 }
 
 resource_policy "aws_vpc_security_group_ingress_rule" "no_unrestricted_high_risk_ports" {
@@ -65,12 +41,11 @@ resource_policy "aws_vpc_security_group_ingress_rule" "no_unrestricted_high_risk
       for port in local.blocked_ports_list : port
       if (local.from_port <= port && local.to_port >= port)
     ]
-    invalid_port1 = local.from_port <= input.blocked_port1 && local.to_port >= input.blocked_port1
-    invalid_port2 = local.from_port <= input.blocked_port2 && local.to_port >= input.blocked_port2
-    invalid_port3 = local.from_port <= input.blocked_port3 && local.to_port >= input.blocked_port3
-    invalid_port4 = local.from_port <= input.blocked_port4 && local.to_port >= input.blocked_port4
-    invalid_port5 = local.from_port <= input.blocked_port5 && local.to_port >= input.blocked_port5
-    exposes_high_risk_port = (core::length(local.exposed_ports_check) > 0) || local.invalid_port1 || local.invalid_port2 || local.invalid_port3 || local.invalid_port4 || local.invalid_port5
+    exposed_custom_ports = [
+      for port in input.blocked_ports : port
+      if (local.from_port <= port && local.to_port >= port)
+    ]
+    exposes_high_risk_port = (core::length(local.exposed_ports_check) > 0) || (core::length(local.exposed_custom_ports) > 0)
     is_invalid_condition = local.protocol == "-1" || local.exposes_high_risk_port
   }
 

@@ -16,7 +16,7 @@ input "codebuild-project-privileged-mode-disabled-enforcement-level" {
   default = "advisory"
 }
 
-input "codebuild-project-privileged-mode-disabled-exempted_projects" {
+input "exempted_projects" {
   type        = list(string)
   description = "List of CodeBuild project names that are allowed to have privileged_mode set to true."
   default     = []
@@ -25,7 +25,7 @@ input "codebuild-project-privileged-mode-disabled-exempted_projects" {
 resource_policy "aws_codebuild_project" "privileged_mode_disabled" {
   locals {
     project_name = core::try(attrs.name, "")
-    is_exempted  = core::contains(input.codebuild-project-privileged-mode-disabled-exempted_projects, local.project_name)
+    is_exempted  = core::contains(input.exempted_projects, local.project_name)
 
     environment_raw = core::try(attrs.environment, null)
     environment     = local.environment_raw != null ? local.environment_raw : []

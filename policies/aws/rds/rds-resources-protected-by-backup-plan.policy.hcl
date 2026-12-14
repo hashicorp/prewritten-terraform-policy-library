@@ -18,7 +18,7 @@ input "rds-resources-protected-by-backup-plan-enforcement-level" {
 
 # backupVaultLockCheck: When set to true, additionally verifies that the AWS Backup vault
 # associated with the backup plan protecting the RDS instance has Vault Lock enabled
-input "rdsBackupVaultLockCheck" {
+input "backup_vault_lock_check" {
   type    = bool
   default = false
 }
@@ -87,7 +87,7 @@ resource_policy "aws_db_instance" "rds_protected_by_backup_plan" {
     is_covered_by_tag         = core::length(local.tag_based_selections) > 0
     is_covered                = core::length(local.matching_selections) > 0
 
-    vault_lock_check_enabled = input.rdsBackupVaultLockCheck == true
+    vault_lock_check_enabled = input.backup_vault_lock_check == true
 
     associated_vault_names = core::try(core::flatten([
       for sel in local.matching_selections :
